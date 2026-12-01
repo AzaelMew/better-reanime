@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Better Re:ANIME — skin sheet</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px;
+    background: #08090a; color: #e8eae6;
+    font: 12px/1.4 "Inter Variable", Inter, system-ui, sans-serif;
+  }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  figure { margin: 0; }
+  .shot {
+    position: relative; overflow: hidden;
+    border-radius: 8px; border: 1px solid #23262a; background: #0d0f11;
+    aspect-ratio: 16 / 10;
+  }
+  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; }
+  figcaption { display: flex; align-items: baseline; gap: 7px; padding: 7px 3px 0; }
+  figcaption b { font-size: 12.5px; letter-spacing: .2px; }
+  figcaption span { font-size: 10.5px; color: #8d948c; }
+  .tag {
+    margin-left: auto; font-size: 9px; font-weight: 800; letter-spacing: 1px;
+    text-transform: uppercase; color: #767d75;
+  }
+</style>
+</head>
+<body>
+  <div class="grid">
+    <figure><div class="shot"><img src="screenshots/xmas.jpg" alt=""></div>
+      <figcaption><b>Christmas (Frost)</b><span>icy chrome, snow</span><span class="tag">official</span></figcaption></figure>
+    <figure><div class="shot"><img src="screenshots/halloween.jpg" alt=""></div>
+      <figcaption><b>Halloween</b><span>pumpkin &amp; plum, bats</span><span class="tag">unofficial</span></figcaption></figure>
+    <figure><div class="shot"><img src="screenshots/sakura.jpg" alt=""></div>
+      <figcaption><b>Sakura</b><span>petals, blossom corners</span><span class="tag">unofficial</span></figcaption></figure>
+    <figure><div class="shot"><img src="screenshots/matsuri.jpg" alt=""></div>
+      <figcaption><b>Summer Matsuri</b><span>lanterns, fireflies</span><span class="tag">unofficial</span></figcaption></figure>
+    <figure><div class="shot"><img src="screenshots/momiji.jpg" alt=""></div>
+      <figcaption><b>Momiji</b><span>maple dusk</span><span class="tag">unofficial</span></figcaption></figure>
+    <figure><div class="shot"><img src="screenshots/hatsumode.jpg" alt=""></div>
+      <figcaption><b>Hatsumode</b><span>lacquer, gold, seigaiha</span><span class="tag">unofficial</span></figcaption></figure>
+    <figure><div class="shot"><img src="screenshots/cyberpunk.jpg" alt=""></div>
+      <figcaption><b>Neon District</b><span>scanlines, grid horizon</span><span class="tag">unofficial</span></figcaption></figure>
+    <figure><div class="shot"><img src="screenshots/manga.jpg" alt=""></div>
+      <figcaption><b>Ink &amp; Halftone</b><span>panels, one red stamp</span><span class="tag">unofficial</span></figcaption></figure>
+    <figure><div class="shot"><img src="screenshots/ghibli.jpg" alt=""></div>
+      <figcaption><b>Pastoral Dusk</b><span>sage, clouds, soot</span><span class="tag">unofficial</span></figcaption></figure>
+  </div>
+</body>
+</html>

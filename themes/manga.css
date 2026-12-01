@@ -1,0 +1,219 @@
+/* ============================================================================
+   Better Re:ANIME — Ink & Halftone (unofficial)
+   A printed page at night: monochrome panels with gutter rules, a halftone
+   screen over everything, speed lines behind the header and one red stamp for
+   the things that matter.
+   Applied by <html data-bra-theme="manga">.
+   ========================================================================== */
+
+@import url("fx.css");
+
+html[data-bra-theme="manga"]:root {
+  --background: #0b0b0c;
+  --card: #131316;
+  --border: rgb(255 255 255 / .18);
+  --primary: #f2f2f2;
+  --primary-foreground: #111214;
+  --sidebar-primary: #f2f2f2;
+  --sidebar-primary-foreground: #111214;
+  --ring: oklch(.60 .21 26);
+
+  --mg-paper: #f2f2f2;
+  --mg-ink: #0b0b0c;
+  --mg-red: #e02b2b;
+  --mg-ink-soft: rgb(255 255 255 / .55);
+
+  background-color: #0b0b0c !important;
+  color-scheme: dark;
+}
+
+/* ------------------------------------------------------------ inked buttons */
+
+html[data-bra-theme="manga"]:root :is(button, a).bg-primary,
+html[data-bra-theme="manga"]:root .header-cta {
+  position: relative;
+  overflow: visible;
+  color: var(--mg-ink);
+  font-weight: 900;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  background-image: none;
+  background-color: var(--mg-paper);
+  /* the stamp sits on the button's corner, so the site chamfer has to go */
+  clip-path: none;
+  box-shadow:
+    inset 0 0 0 2px var(--mg-ink),
+    0 0 0 1.5px var(--mg-paper),
+    3px 3px 0 0 rgb(242 242 242 / .22);
+  transition: background-color .16s ease, color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+
+html[data-bra-theme="manga"]:root :is(button, a).bg-primary:hover,
+html[data-bra-theme="manga"]:root .header-cta:hover {
+  background-color: var(--mg-red);
+  color: #fff;
+  transform: translate(-1px, -1px);
+  box-shadow:
+    inset 0 0 0 2px var(--mg-ink),
+    0 0 0 1.5px var(--mg-red),
+    4px 4px 0 0 rgb(224 43 43 / .35);
+}
+
+/* a red seal stamped on the button's trailing corner */
+html[data-bra-theme="manga"]:root .header-cta:after {
+  content: "";
+  position: absolute;
+  z-index: 30;
+  top: -7px;
+  right: -7px;
+  width: 16px;
+  height: 16px;
+  background: var(--mg-red);
+  border: 1.5px solid var(--mg-ink);
+  outline: 1.5px solid var(--mg-paper);
+  outline-offset: -4px;
+  rotate: -11deg;
+  pointer-events: none;
+  opacity: .96;
+  box-shadow: 0 0 0 1.5px rgb(242 242 242 / .3);
+}
+
+html[data-bra-theme="manga"]:root :is(.sb-badge, .bn-badge) {
+  background-color: var(--mg-red);
+  color: #fff;
+  letter-spacing: .08em;
+  rotate: -3deg;
+}
+
+html[data-bra-theme="manga"]:root .h-6.w-1.rounded-full.bg-primary {
+  background: linear-gradient(to bottom, var(--mg-paper), var(--mg-red));
+  border-radius: 1px;
+}
+
+/* ------------------------------------------------------------------ posters */
+
+html[data-bra-theme="manga"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden {
+  outline: 1.5px solid rgb(242 242 242 / .5);
+  outline-offset: -1.5px;
+  transition: outline-color .25s ease;
+}
+
+/* halftone screen over the whole poster, always on */
+html[data-bra-theme="manga"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 18;
+  background-image: radial-gradient(circle, rgb(255 255 255 / .5) 0 1px, transparent 1.25px);
+  background-size: 5px 5px;
+  opacity: .16;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+/* speed lines bursting out of the bottom-left on hover */
+html[data-bra-theme="manga"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:after {
+  content: "";
+  position: absolute;
+  z-index: 19;
+  left: -14%;
+  bottom: -14%;
+  width: 78%;
+  aspect-ratio: 1 / 1;
+  background: url(img/mg-burst.svg) 0 0 / 100% 100% no-repeat;
+  filter: invert(1) contrast(1.2);
+  opacity: 0;
+  transform: scale(.6) rotate(-14deg);
+  transform-origin: 0 100%;
+  pointer-events: none;
+  transition: opacity .3s ease, transform .5s cubic-bezier(.2,.8,.2,1);
+}
+
+@media (hover: hover) {
+  html[data-bra-theme="manga"]:root a.group:hover > .aspect-\[3\/4\] > .overflow-hidden {
+    outline: 2px solid var(--mg-red);
+    outline-offset: -2px;
+  }
+  html[data-bra-theme="manga"]:root a.group:hover > .aspect-\[3\/4\] > .overflow-hidden:before {
+    opacity: .3;
+  }
+  html[data-bra-theme="manga"]:root a.group:hover > .aspect-\[3\/4\] > .overflow-hidden:after {
+    opacity: .75;
+    transform: none;
+  }
+  html[data-bra-theme="manga"]:root a.group:hover img {
+    filter: grayscale(.4) contrast(1.14) brightness(.96);
+    transition: filter .3s ease;
+  }
+}
+
+/* ------------------------------------------------------------------- spinner */
+
+html[data-bra-theme="manga"]:root svg.lucide-loader-circle {
+  background-color: var(--mg-paper);
+  -webkit-mask: url(img/mg-burst.svg) center / contain no-repeat;
+  mask: url(img/mg-burst.svg) center / contain no-repeat;
+}
+
+html[data-bra-theme="manga"]:root svg.lucide-loader-circle > * {
+  display: none;
+}
+
+/* ------------------------------------------------- halftone screen + burst */
+
+.brafx-mg {
+  inset: 0;
+  contain: paint;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.mg-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgb(255 255 255 / .6) 0 1px, transparent 1.3px);
+  background-size: 6px 6px;
+  opacity: .045;
+  pointer-events: none;
+}
+
+/* a big shout-burst behind the header, ink-on-paper style */
+.mg-burst {
+  position: absolute;
+  top: -34vh;
+  left: 50%;
+  width: 150vw;
+  max-width: 1800px;
+  aspect-ratio: 1 / 1;
+  translate: -50% 0;
+  background: url(img/mg-burst.svg) center / contain no-repeat;
+  filter: invert(1);
+  opacity: .07;
+  animation: mg-turn 240s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes mg-turn {
+  to { rotate: 360deg; }
+}
+
+/* ------------------------------------------------------------------ scrollbar */
+
+html[data-bra-theme="manga"]::-webkit-scrollbar { width: 10px; }
+
+html[data-bra-theme="manga"]::-webkit-scrollbar-track { background: #0d0d0f; }
+
+html[data-bra-theme="manga"]::-webkit-scrollbar-thumb {
+  background: linear-gradient(to bottom, #6b6b6b, #a32222);
+  border-radius: 6px;
+}
+
+html[data-bra-theme="manga"]:root ::selection {
+  background: var(--mg-red);
+  color: #fff;
+}
+
+/* printed in black and white, like the rest of the page */
+html[data-bra-theme="manga"]:root header a[href$="/home"] img {
+  filter: grayscale(1) contrast(1.2) brightness(1.08);
+}

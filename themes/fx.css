@@ -1,0 +1,107 @@
+/* ============================================================================
+   Better Re:ANIME — shared FX engine
+   Imported by every theme that has a particle layer. Keeps one copy of the
+   hard parts (fixed host, depth tilts, seamless tiling, reduced motion) so a
+   theme file only declares its layers:
+
+     <div class="brafx-tilt brafx-a"><div class="brafx-sway">
+       <div class="brafx-fall sk-far"></div>
+     </div></div>
+
+   and the layer class sets:
+     --brafx-tile   tile size in px — also the travel distance, which is what
+                    makes the loop seamless; the tile art must be square
+     --brafx-dur    one pass down the tile
+     --brafx-delay  stagger
+   Direction: .brafx-fall goes down, .brafx-up rises, .brafx-drift drifts
+   sideways.
+
+   IMPORTANT: background-size is the same var as the travel distance. If a
+   theme overrides one it must override both, or the tile tears at the seam.
+   ========================================================================== */
+
+.brafx {
+  position: fixed;
+  inset: 0 0 30%;
+  z-index: 45;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  contain: strict;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 26%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 26%, transparent 100%);
+}
+
+/* three depth planes, pre-rotated so the tiling never reads as a grid */
+.brafx-tilt { position: absolute; inset: -12% -14%; }
+.brafx-a { transform: rotate(3deg); }
+.brafx-b { transform: rotate(7deg); }
+.brafx-c { transform: rotate(11deg); }
+
+/* side-to-side sway, on its own element so the rotate above is not clobbered */
+.brafx-sway {
+  position: absolute;
+  inset: 0;
+  animation: brafx-sway var(--brafx-sway-dur, 12s) ease-in-out infinite alternate;
+  animation-delay: var(--brafx-sway-delay, 0s);
+  will-change: transform;
+}
+@keyframes brafx-sway {
+  from { transform: translate3d(-1.5%, 0, 0); }
+  to { transform: translate3d(1.5%, 0, 0); }
+}
+
+.brafx-fall {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(-1 * var(--brafx-tile));
+  bottom: 0;
+  background-repeat: repeat;
+  background-size: var(--brafx-tile) var(--brafx-tile);
+  animation: brafx-down var(--brafx-dur, 30s) linear infinite;
+  animation-delay: var(--brafx-delay, 0s);
+  will-change: transform;
+}
+.brafx-up {
+  top: 0;
+  bottom: calc(-1 * var(--brafx-tile));
+  animation-name: brafx-up;
+}
+@keyframes brafx-down { to { transform: translate3d(0, var(--brafx-tile), 0); } }
+@keyframes brafx-up { to { transform: translate3d(0, calc(-1 * var(--brafx-tile)), 0); } }
+
+.brafx-drift {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(-1 * var(--brafx-tile));
+  right: 0;
+  background-repeat: repeat;
+  background-size: var(--brafx-tile) var(--brafx-tile);
+  animation: brafx-drift var(--brafx-dur, 90s) linear infinite;
+  will-change: transform;
+}
+@keyframes brafx-drift { to { transform: translate3d(var(--brafx-tile), 0, 0); } }
+
+/* static, full-viewport hosts (scanlines, halftone, waves) opt out of the
+   falling-canvas crop */
+.brafx-full {
+  inset: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+  contain: paint;
+}
+
+/* Falling snow/petals frozen mid-air look like bugs; static overlays are fine
+   to keep. */
+@media (prefers-reduced-motion: reduce) {
+  .brafx-fall, .brafx-drift, .brafx-sway { animation: none !important; }
+  .brafx-sk .brafx-tilt,
+  .brafx-mj .brafx-tilt,
+  .brafx-ma .brafx-tilt,
+  .brafx-hs .brafx-tilt,
+  .brafx-gb .brafx-tilt { display: none; }
+  .brafx-cy .cy-sweep { display: none; }
+}

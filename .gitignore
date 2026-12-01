@@ -1,0 +1,16 @@
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.vscode/
+.idea/
+
+# packaged extension builds
+*.zip
+*.crx
+*.pem
+
+# local scratch
+shots/
+.tmp/

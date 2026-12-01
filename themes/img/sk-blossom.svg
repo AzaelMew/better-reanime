@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <g transform="translate(50 50)">
+    <g fill="#ffd0e2" fill-opacity=".5" stroke="#fff2f8" stroke-opacity=".92" stroke-width="1.5" stroke-linejoin="round">
+      <g transform="rotate(0)"><path d="M0 -3C-6 -7 -10 -13 -10 -20C-10 -27 -6 -31 -3 -31L-4.6 -25.6L0 -28.6L4.6 -25.6L3 -31C6 -31 10 -27 10 -20C10 -13 6 -7 0 -3Z"/></g>
+      <g transform="rotate(72)"><path d="M0 -3C-6 -7 -10 -13 -10 -20C-10 -27 -6 -31 -3 -31L-4.6 -25.6L0 -28.6L4.6 -25.6L3 -31C6 -31 10 -27 10 -20C10 -13 6 -7 0 -3Z"/></g>
+      <g transform="rotate(144)"><path d="M0 -3C-6 -7 -10 -13 -10 -20C-10 -27 -6 -31 -3 -31L-4.6 -25.6L0 -28.6L4.6 -25.6L3 -31C6 -31 10 -27 10 -20C10 -13 6 -7 0 -3Z"/></g>
+      <g transform="rotate(216)"><path d="M0 -3C-6 -7 -10 -13 -10 -20C-10 -27 -6 -31 -3 -31L-4.6 -25.6L0 -28.6L4.6 -25.6L3 -31C6 -31 10 -27 10 -20C10 -13 6 -7 0 -3Z"/></g>
+      <g transform="rotate(288)"><path d="M0 -3C-6 -7 -10 -13 -10 -20C-10 -27 -6 -31 -3 -31L-4.6 -25.6L0 -28.6L4.6 -25.6L3 -31C6 -31 10 -27 10 -20C10 -13 6 -7 0 -3Z"/></g>
+    </g>
+    <g stroke="#fff2f8" stroke-opacity=".8" stroke-width="1.1" stroke-linecap="round">
+      <path d="M0 -2V-9M0 -2L6.6 -7.4M0 -2L6.6 5.4M0 -2L-6.6 5.4M0 -2L-6.6 -7.4"/>
+    </g>
+    <g fill="#fff6fa" fill-opacity=".95">
+      <circle cx="0" cy="-11" r="1.5"/><circle cx="8.5" cy="-8.5" r="1.5"/>
+      <circle cx="8.4" cy="7" r="1.5"/><circle cx="-8.4" cy="7" r="1.5"/>
+      <circle cx="-8.5" cy="-8.5" r="1.5"/>
+    </g>
+    <circle r="3.1" fill="#ffe1ee" fill-opacity=".9"/>
+  </g>
+</svg>

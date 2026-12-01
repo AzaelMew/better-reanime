@@ -1,0 +1,208 @@
+/* ============================================================================
+   Better Re:ANIME — Halloween theme
+   Built in the same shape as the site's own seasonal skin (the Christmas
+   "frost" style): a class/attribute on <html> swaps the palette, decorates the
+   primary buttons and section cards, and a fixed particle layer falls behind
+   the header. Nothing here depends on the site's seasonal CSS, so it keeps
+   working after the site drops its own skin.
+   Applied by <html data-bra-theme="halloween">.
+   ========================================================================== */
+
+html[data-bra-theme="halloween"]:root {
+  --primary: oklch(.76 .17 58);
+  --primary-foreground: #1c0d02;
+  --sidebar-primary: oklch(.76 .17 58);
+  --sidebar-primary-foreground: #1c0d02;
+  --ring: oklch(.62 .2 305);
+
+  --hw-plum: oklch(.55 .19 305);
+  --hw-ember: oklch(.84 .16 72);
+  --hw-blood: oklch(.5 .19 22);
+
+  /* jack-o-lantern glow running off the bottom edge of primary buttons */
+  --hw-drip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='d' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffb15e'/%3E%3Cstop offset='.55' stop-color='%23e8801f'/%3E%3Cstop offset='1' stop-color='%23a83c07'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 0H120V3C118 6 114 7 110 6C106 5 105 12 99 12C93 12 93 6 87 6C81 6 81 13 74 13C67 13 67 6 60 6C53 6 53 12 46 12C39 12 39 5 32 5C25 5 25 13 18 13C11 13 11 7 6 6C3 5 1 3 0 0Z' fill='url(%23d)'/%3E%3Cpath d='M0 0H120V2H0Z' fill='%23ffe0b8' fill-opacity='.75'/%3E%3C/svg%3E");
+
+  /* cobweb drawn into the top-left corner of a poster on hover */
+  --hw-web: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.42' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M0 0L100 3M0 0L86 26M0 0L60 52M0 0L30 78M0 0L3 100M0 0L26 92'/%3E%3Cpath d='M22 3C17 9 10 15 4 20'/%3E%3Cpath d='M38 6C30 17 19 27 8 36'/%3E%3Cpath d='M54 9C43 25 27 42 11 52'/%3E%3Cpath d='M70 12C57 33 37 53 16 68'/%3E%3Cpath d='M86 15C70 41 44 66 20 82'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* bat silhouette used to mask the loading spinner */
+  --hw-bat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60'%3E%3Cpath d='M50 30c-5 0-9 2-12 5-5-4-12-6-19-5 2 3 3 6 3 9-3 0-6-1-8-3 1 5 3 9 7 12-2 1-5 0-7-1 2 4 7 6 12 6 2 3 4 4 7 4 2 0 4-1 5-3 1 2 3 3 5 3 3 0 5-1 7-4 5 0 10-2 12-6-2 1-5 2-7 1 4-3 6-7 7-12-2 2-5 3-8 3 0-3 1-6 3-9-7-1-14 1-19 5-3-3-7-5-12-5Z' fill='%23fff'/%3E%3C/svg%3E");
+
+  --hw-bats: url(img/hw-bats.webp);
+
+  --hw-embers: url(img/hw-embers.webp);
+
+  --hw-leaves: url(img/hw-leaves.webp);
+
+  background-color: #07050a !important;
+  color-scheme: dark;
+}
+
+/* ------------------------------------------------------------ primary chrome */
+
+html[data-bra-theme="halloween"]:root :is(button, a).bg-primary,
+html[data-bra-theme="halloween"]:root .header-cta {
+  position: relative;
+  overflow: visible;
+  color: #1c0d02;
+  background-image: linear-gradient(152deg, oklch(.86 .15 82), oklch(.76 .18 58) 46%, oklch(.63 .19 30));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 226 190 / .55),
+    inset 0 1px 0 rgb(255 255 255 / .45),
+    0 6px 22px oklch(.55 .19 305 / .30);
+  text-shadow: 0 1px 0 rgb(255 213 170 / .35);
+  transition: filter .22s ease, box-shadow .22s ease;
+}
+
+html[data-bra-theme="halloween"]:root :is(button, a).bg-primary:hover,
+html[data-bra-theme="halloween"]:root .header-cta:hover {
+  filter: brightness(1.08) saturate(1.06);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 240 214 / .75),
+    inset 0 1px 0 rgb(255 255 255 / .6),
+    0 0 0 1px oklch(.62 .2 305 / .45),
+    0 8px 30px oklch(.62 .2 305 / .45);
+}
+
+html[data-bra-theme="halloween"]:root .header-cta:after {
+  content: "";
+  position: absolute;
+  z-index: 30;
+  left: -3px;
+  right: -3px;
+  bottom: -9px;
+  height: 13px;
+  background: var(--hw-drip) center bottom / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+/* badges and the little progress ticks pick up pumpkin instead of lime */
+html[data-bra-theme="halloween"]:root :is(.sb-badge, .bn-badge) {
+  background-color: var(--hw-plum);
+  color: #fff;
+}
+
+html[data-bra-theme="halloween"]:root .h-6.w-1.rounded-full.bg-primary {
+  background: linear-gradient(to bottom, #fff3df 0 12%, var(--hw-ember) 40%, var(--primary) 100%);
+  clip-path: polygon(0 0, 100% 0, 84% 46%, 50% 100%, 16% 46%);
+}
+
+/* ------------------------------------------------------------ poster corners */
+
+html[data-bra-theme="halloween"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:before,
+html[data-bra-theme="halloween"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:after {
+  content: "";
+  position: absolute;
+  z-index: 20;
+  width: 62%;
+  aspect-ratio: 1 / 1;
+  background: var(--hw-web) 0 0 / 100% 100% no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(.72);
+  transition: opacity .42s ease, transform .55s cubic-bezier(.2,.8,.2,1);
+}
+
+html[data-bra-theme="halloween"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:before {
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+html[data-bra-theme="halloween"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:after {
+  right: 0;
+  bottom: 0;
+  transform-origin: 100% 100%;
+  rotate: 180deg;
+}
+
+@media (hover: hover) {
+  html[data-bra-theme="halloween"]:root a.group:hover > .aspect-\[3\/4\] > .overflow-hidden:before,
+  html[data-bra-theme="halloween"]:root a.group:hover > .aspect-\[3\/4\] > .overflow-hidden:after {
+    opacity: .8;
+    transform: none;
+  }
+  html[data-bra-theme="halloween"]:root a.group:hover > .aspect-\[3\/4\] > .overflow-hidden:after {
+    transition-delay: .07s;
+  }
+}
+
+/* ------------------------------------------------------------------- spinner */
+
+html[data-bra-theme="halloween"]:root svg.lucide-loader-circle {
+  background-color: currentColor;
+  -webkit-mask: var(--hw-bat) center / contain no-repeat;
+  mask: var(--hw-bat) center / contain no-repeat;
+}
+
+html[data-bra-theme="halloween"]:root svg.lucide-loader-circle > * {
+  display: none;
+}
+
+/* ---------------------------------------------------- falling bats / embers */
+
+.brahw {
+  position: fixed;
+  inset: 0 0 30%;
+  z-index: 45;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  contain: strict;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 100%);
+}
+
+.brahw-tilt { position: absolute; inset: -12% -14%; }
+.brahw-tilt-a { transform: rotate(3deg); }
+.brahw-tilt-b { transform: rotate(7deg); }
+.brahw-tilt-c { transform: rotate(11deg); }
+
+.brahw-fall {
+  position: absolute;
+  right: 0;
+  left: 0;
+  bottom: 0;
+  background-repeat: repeat;
+  will-change: transform;
+}
+
+.brahw-bats {
+  top: -480px;
+  background-image: var(--hw-bats);
+  background-size: 480px 480px;
+  opacity: .5;
+  animation: brahw-fall-480 46s linear infinite;
+}
+
+.brahw-embers {
+  top: -420px;
+  background-image: var(--hw-embers);
+  background-size: 420px 420px;
+  opacity: .9;
+  animation: brahw-fall-420 30s linear infinite;
+}
+
+.brahw-leaves {
+  top: -560px;
+  background-image: var(--hw-leaves);
+  background-size: 560px 560px;
+  opacity: .4;
+  animation: brahw-fall-560 22s linear infinite;
+}
+
+@keyframes brahw-fall-480 { to { transform: translate3d(0, 480px, 0); } }
+@keyframes brahw-fall-420 { to { transform: translate3d(0, 420px, 0); } }
+@keyframes brahw-fall-560 { to { transform: translate3d(0, 560px, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .brahw { display: none; }
+  html[data-bra-theme="halloween"]:root * { animation-duration: .001s !important; }
+}
+
+/* ------------------------------------------------------------------ scrollbar */
+
+html[data-bra-theme="halloween"]:root ::-webkit-scrollbar-thumb {
+  background: linear-gradient(to bottom, var(--hw-plum), var(--primary));
+}

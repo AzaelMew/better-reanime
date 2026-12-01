@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Better Re:ANIME — theme harness</title>
+<style>
+  /* Local preview harness. Serve the repo root over HTTP and open
+     /harness.html?theme=<id>. Loads lib/theme.js and themes/apply.js unmodified
+     with a chrome.* stub, so the real applier runs. */
+  /* Stand-in for reanime.cz's Tailwind chrome: same class names, same custom
+     properties the site exposes, just enough surface to judge a skin.
+     themes/apply.js is loaded for real below, with a chrome.* stub. */
+  :root {
+    --background: #0b0d0b;
+    --foreground: #f0f2ee;
+    --card: #141614;
+    --border: #2a2f28;
+    --primary: oklch(76.8% .233 130.85);
+    --primary-foreground: #04140a;
+    --ring: oklch(76.8% .233 130.85);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font: 14px/1.5 "Inter Variable", Inter, system-ui, "Segoe UI", sans-serif;
+    transition: background-color .3s ease;
+    padding-bottom: 60px;
+  }
+  a { color: inherit; text-decoration: none; }
+  .top-head {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; gap: 14px;
+    padding: 10px 22px;
+    background: color-mix(in srgb, var(--background) 88%, #000);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(8px);
+  }
+  .logo img { height: 30px; width: auto; display: block; }
+  .nav { display: flex; gap: 16px; font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #b9bdb6; }
+  .nav a:hover { color: #fff; }
+  .spacer { margin-left: auto; }
+  .header-cta {
+    padding: 9px 15px;
+    font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+    background: var(--primary); color: var(--primary-foreground);
+    white-space: nowrap;
+  }
+  .ra-random-btn {
+    display: inline-flex; align-items: center; gap: 7px; height: 33px; padding: 0 11px;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.22);
+    color: #f0f0f0; font: 800 11.2px/1 inherit; letter-spacing: 1px; text-transform: uppercase;
+    clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+  }
+  main { padding: 22px; max-width: 1180px; }
+  h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: -.3px; }
+  h1 span { font-size: 12px; font-weight: 600; letter-spacing: .4px; color: #8d938a; }
+  .lead { margin: 0 0 20px; color: #a6ada2; font-size: 13px; max-width: 62ch; }
+  .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  a.group { display: block; }
+  .aspect-\[3\/4\] { position: relative; aspect-ratio: 3 / 4; }
+  .overflow-hidden { position: absolute; inset: 0; overflow: hidden; border-radius: 3px; background: #1a1d19; }
+  a.group img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.001); }
+  .card-meta { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+  .card-meta strong { font-size: 12.5px; font-weight: 700; color: #eef0ea; }
+  .sb-badge, .bn-badge { padding: 2px 6px; font-size: 9px; font-weight: 800; letter-spacing: .6px; border-radius: 2px; background: var(--primary); color: var(--primary-foreground); }
+  .tick-row { display: flex; gap: 4px; align-items: center; margin: 22px 0 4px; }
+  .h-6.w-1.rounded-full.bg-primary { width: 4px; height: 24px; border-radius: 999px; background: var(--primary); }
+  .meta-row { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #9aa195; }
+  .loader { display: flex; align-items: center; gap: 10px; margin-top: 18px; color: var(--primary); }
+  .lucide-loader-circle { width: 22px; height: 22px; animation: spin 1.4s linear infinite; }
+  @keyframes spin { to { rotate: 360deg; } }
+  .panel { margin-top: 22px; padding: 14px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 3px; }
+  .panel p { margin: 0 0 8px; font-size: 12.5px; color: #b9c0b2; }
+  .panel button { cursor: pointer; }
+  /* harness-only theme switcher */
+  .switcher {
+    position: fixed; z-index: 9999; left: 12px; bottom: 12px;
+    display: flex; flex-wrap: wrap; gap: 4px; max-width: 560px;
+    padding: 6px; background: rgba(8,10,8,.86); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 6px; backdrop-filter: blur(6px);
+  }
+  .switcher a { padding: 4px 7px; font: 800 9px/1 inherit; letter-spacing: .8px; text-transform: uppercase; color: #cfd4cb; border-radius: 3px; }
+  .switcher a:hover { background: rgba(255,255,255,.1); color: #fff; }
+  .switcher a[aria-current="page"] { background: rgba(255,255,255,.16); color: #fff; }
+  @media (max-width: 860px) { .row { grid-template-columns: repeat(2, 1fr); } .nav { display: none; } }
+</style>
+</head>
+<body>
+  <header class="top-head">
+    <a class="logo" href="/home"><picture>
+      <source srcset="themes/img/logo-default-480.webp" type="image/webp">
+      <img src="themes/img/logo-default-480.webp" alt="Re:ANIME">
+    </picture></a>
+    <nav class="nav"><a href="#">Anime</a><a href="#">Movies</a><a href="#">Random</a><a href="#">My list</a></nav>
+    <span class="spacer"></span>
+    <button class="ra-random-btn" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg><span class="ra-lbl">Random</span></button>
+    <a class="header-cta" href="#">Watch now</a>
+  </header>
+
+  <main>
+    <h1>This season <span>48 titles · updated hourly</span></h1>
+    <p class="lead">A harness page dressed as the site's browsing grid. Posters, badges, progress ticks, the loader and the header chrome are the surfaces a theme actually touches.</p>
+
+    <div class="row" id="row"></div>
+
+    <div class="tick-row">
+      <div class="h-6 w-1 rounded-full bg-primary"></div>
+      <div class="h-6 w-1 rounded-full bg-primary" style="opacity:.55"></div>
+      <div class="h-6 w-1 rounded-full bg-primary" style="opacity:.28"></div>
+    </div>
+    <div class="meta-row"><span class="sb-badge">SUB</span><span class="bn-badge">DUB</span><span>12 episodes · 24 min</span></div>
+
+    <div class="loader">
+      <svg class="lucide-loader-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.4" fill="none"/></svg>
+      <span style="font-size:12px;letter-spacing:.4px">Loading catalog…</span>
+    </div>
+
+    <div class="panel">
+      <p>Panels follow <code>--card</code>, body text follows <code>--foreground</code>, borders <code>--border</code>. If any of those go muddy, posters stop separating from the page.</p>
+      <button class="header-cta" type="button" style="clip-path:none">Secondary CTA</button>
+    </div>
+  </main>
+
+  <nav class="switcher" id="switcher"></nav>
+
+<script>
+  /* ---- chrome.* stub so themes/apply.js runs unmodified on this page ---- */
+  const params = new URLSearchParams(location.search);
+  const pick = params.get('theme');
+  if (pick) localStorage.setItem('bra_harness_theme', pick);
+  window.__harnessTheme = localStorage.getItem('bra_harness_theme') || 'default';
+
+  window.chrome = {
+    runtime: { getURL: (p) => p },
+    storage: {
+      local: {
+        get(keys, cb) { const out = {}; (keys || []).forEach((k) => { out[k] = window.__harnessTheme; }); setTimeout(() => cb(out), 0); },
+        set(obj, cb) { if (obj && obj.theme) { window.__harnessTheme = obj.theme; localStorage.setItem('bra_harness_theme', obj.theme); } cb && cb(); },
+        remove(k, cb) { cb && cb(); }
+      },
+      onChanged: { addListener(fn) { window.__braWatch = fn; } }
+    }
+  };
+
+  /* posters: gradient art as SVG data URIs, so every card has real pixels */
+  const ART = [
+    ['#1b2a4a', '#f0883a', '#2b1b3a'],
+    ['#123a2e', '#9fe870', '#0d2b3a'],
+    ['#3a1420', '#ff6b9d', '#2b1030'],
+    ['#231a08', '#ffce5c', '#3a2410'],
+    ['#161a2e', '#7cd4ff', '#2a1a3a'],
+    ['#2a1010', '#ff7a4d', '#1a1a1a'],
+    ['#101a1a', '#8ef0d8', '#201a2c'],
+    ['#1c1c1c', '#e6e6e6', '#0b0b0b']
+  ];
+  const TITLES = ['Frieren: Beyond Journey’s End', 'Vinland Saga', 'Dandadan', 'Mushishi', 'Cyberpunk: Edgerunners', 'Cowboy Bebop', 'Aria the Animation', 'Berserk'];
+  const row = document.getElementById('row');
+  ART.forEach(([a, b, c], i) => {
+    const art = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient><radialGradient id="v" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient></defs><rect width="300" height="400" fill="url(#g)"/><circle cx="150" cy="140" r="86" fill="#fff" fill-opacity=".10"/><circle cx="150" cy="140" r="52" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><rect width="300" height="400" fill="url(#v)"/></svg>`;
+    const card = document.createElement('a');
+    card.className = 'group';
+    card.href = '#';
+    card.innerHTML = `
+      <div class="aspect-[3/4]"><div class="overflow-hidden">
+        <img alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(art)}">
+      </div></div>
+      <div class="card-meta"><strong>${TITLES[i % TITLES.length]}</strong></div>`;
+    row.appendChild(card);
+  });
+
+  const sw = document.getElementById('switcher');
+  ['default', 'xmas', 'halloween', 'sakura', 'matsuri', 'momiji', 'hatsumode', 'cyberpunk', 'manga', 'ghibli'].forEach((id) => {
+    const a = document.createElement('a');
+    a.href = '?theme=' + id;
+    a.textContent = id;
+    if (id === window.__harnessTheme) a.setAttribute('aria-current', 'page');
+    sw.appendChild(a);
+  });
+</script>
+<script src="lib/theme.js"></script>
+<script src="themes/apply.js"></script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+/* ============================================================================
+   Better Re:ANIME — Summer Matsuri (unofficial)
+   A festival street at night: indigo sky, paper-lantern buttons with dark caps
+   and paper ribs, hanabi in the poster corners, fireflies rising out of the
+   fold. Built on themes/fx.css.
+   Applied by <html data-bra-theme="matsuri">.
+   ========================================================================== */
+
+@import url("fx.css");
+
+html[data-bra-theme="matsuri"]:root {
+  --background: #080f1c;
+  --card: #0f1a2e;
+  --border: oklch(.82 .13 78 / .16);
+  --primary: oklch(.82 .13 78);
+  --primary-foreground: #26130a;
+  --sidebar-primary: oklch(.82 .13 78);
+  --sidebar-primary-foreground: #26130a;
+  --ring: oklch(.74 .14 320);
+
+  --ma-lantern: #ffc46b;
+  --ma-paper: #fff4dc;
+  --ma-ember: #f0993a;
+  --ma-shu: #e2483c;
+  --ma-ink: #26130a;
+  --ma-cap: #2a1206;
+
+  background-color: #080f1c !important;
+  color-scheme: dark;
+}
+
+/* ------------------------------------------------------------ paper lanterns */
+
+html[data-bra-theme="matsuri"]:root :is(button, a).bg-primary,
+html[data-bra-theme="matsuri"]:root .header-cta {
+  position: relative;
+  overflow: visible;
+  /* the lantern's caps sit on the button's edge; the site's chamfer would
+     slice them off */
+  clip-path: none;
+  border-radius: 999px;
+  color: var(--ma-ink);
+  /* paper glow top-to-bottom, then the ribs of a chōchin */
+  background-image:
+    repeating-linear-gradient(180deg, rgb(92 38 6 / .26) 0 1.5px, transparent 1.5px 7px),
+    linear-gradient(180deg, var(--ma-paper) 0 5%, #ffe0a8 11%, var(--ma-lantern) 34%, var(--ma-ember) 76%, #c9691f 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 232 190 / .55),
+    /* dark caps that follow the capsule curve, drawn as inset shadows */
+    inset 0 9px 8px -5px rgb(52 22 4 / .6),
+    inset 0 -10px 9px -5px rgb(52 22 4 / .65),
+    inset 0 -3px 8px rgb(120 50 8 / .3),
+    0 6px 22px oklch(.82 .13 78 / .30);
+  text-shadow: 0 1px 0 rgb(255 226 170 / .5);
+  transition: filter .22s ease, box-shadow .22s ease;
+}
+
+html[data-bra-theme="matsuri"]:root :is(button, a).bg-primary:hover,
+html[data-bra-theme="matsuri"]:root .header-cta:hover {
+  filter: brightness(1.06) saturate(1.05);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 244 214 / .7),
+    inset 0 -3px 8px rgb(120 50 8 / .3),
+    0 0 0 1px oklch(.82 .13 78 / .35),
+    0 10px 34px oklch(.82 .13 78 / .5);
+}
+
+/* the cord it hangs from and the tassel under it — the two things that make a
+   paper lantern read as a lantern rather than an orange pill */
+html[data-bra-theme="matsuri"]:root .header-cta:before {
+  content: "";
+  position: absolute;
+  z-index: 30;
+  top: -13px;
+  left: 50%;
+  width: 2.5px;
+  height: 13px;
+  margin-left: -1.25px;
+  background: linear-gradient(180deg, transparent, #7a4a1e 55%, #3a1c0a);
+  pointer-events: none;
+  opacity: .95;
+}
+
+html[data-bra-theme="matsuri"]:root .header-cta:after {
+  content: "";
+  position: absolute;
+  z-index: 30;
+  bottom: -12px;
+  left: 50%;
+  width: 5px;
+  height: 12px;
+  margin-left: -2.5px;
+  background: linear-gradient(180deg, var(--ma-shu) 0 30%, rgb(226 72 60 / .55));
+  border-radius: 1px 1px 3px 3px;
+  box-shadow: 0 -3px 0 -1px rgb(226 72 60 / .9);
+  pointer-events: none;
+  opacity: .75;
+}
+
+html[data-bra-theme="matsuri"]:root :is(.sb-badge, .bn-badge) {
+  background-color: var(--ma-shu);
+  color: #fff3e8;
+}
+
+html[data-bra-theme="matsuri"]:root .h-6.w-1.rounded-full.bg-primary {
+  background: linear-gradient(to bottom, var(--ma-paper) 0 12%, var(--ma-lantern) 42%, var(--ma-shu) 100%);
+  border-radius: 999px;
+}
+
+/* ------------------------------------------------------------ poster corners */
+
+html[data-bra-theme="matsuri"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:before,
+html[data-bra-theme="matsuri"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:after {
+  content: "";
+  position: absolute;
+  z-index: 20;
+  aspect-ratio: 1 / 1;
+  background: url(img/ma-hanabi.svg) 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .42s ease, transform .7s cubic-bezier(.2,.8,.2,1);
+}
+
+html[data-bra-theme="matsuri"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:before {
+  top: -4%;
+  right: -4%;
+  width: 42%;
+  transform: scale(.55) rotate(-24deg);
+  transform-origin: 100% 0;
+}
+
+html[data-bra-theme="matsuri"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:after {
+  bottom: -3%;
+  left: -4%;
+  width: 26%;
+  transform: scale(.45) rotate(40deg);
+  transform-origin: 0 100%;
+  opacity: 0;
+  filter: hue-rotate(-12deg) saturate(1.2);
+}
+
+@media (hover: hover) {
+  html[data-bra-theme="matsuri"]:root a.group:hover > .aspect-\[3\/4\] > .overflow-hidden:before {
+    opacity: .9;
+    transform: rotate(0deg) scale(1);
+  }
+  html[data-bra-theme="matsuri"]:root a.group:hover > .aspect-\[3\/4\] > .overflow-hidden:after {
+    opacity: .6;
+    transform: rotate(68deg) scale(.9);
+    transition-delay: .1s;
+  }
+  html[data-bra-theme="matsuri"]:root a.group:hover img {
+    filter: saturate(1.05) brightness(1.04);
+  }
+}
+
+/* ------------------------------------------------------------------- spinner */
+
+html[data-bra-theme="matsuri"]:root svg.lucide-loader-circle {
+  background-color: currentColor;
+  -webkit-mask: url(img/ma-hanabi.svg) center / contain no-repeat;
+  mask: url(img/ma-hanabi.svg) center / contain no-repeat;
+}
+
+html[data-bra-theme="matsuri"]:root svg.lucide-loader-circle > * {
+  display: none;
+}
+
+/* ----------------------------------------------------------------- fireflies */
+
+.brafx-ma {
+  z-index: 45;
+  --brafx-sway-dur: 9s;
+}
+
+.ma-flies {
+  --brafx-tile: 460px;
+  --brafx-dur: 44s;
+  background-image:
+    radial-gradient(3.4px 3.4px at 46px 88px, #fff8e0 0 42%, transparent 72%),
+    radial-gradient(2.6px 2.6px at 168px 214px, var(--ma-lantern) 0 42%, transparent 72%),
+    radial-gradient(3.2px 3.2px at 268px 62px, #ffefb8 0 42%, transparent 72%),
+    radial-gradient(2.3px 2.3px at 352px 300px, var(--ma-lantern) 0 42%, transparent 72%),
+    radial-gradient(3.6px 3.6px at 92px 372px, #fffaea 0 42%, transparent 72%),
+    radial-gradient(2.4px 2.4px at 236px 418px, var(--ma-lantern) 0 42%, transparent 72%),
+    radial-gradient(2.9px 2.9px at 408px 176px, #ffe8b0 0 42%, transparent 72%),
+    radial-gradient(2.2px 2.2px at 320px 434px, #fff8e0 0 42%, transparent 72%),
+    radial-gradient(3px 3px at 20px 250px, #ffefb8 0 42%, transparent 72%),
+    radial-gradient(2.5px 2.5px at 400px 40px, var(--ma-lantern) 0 42%, transparent 72%);
+  opacity: 1;
+  animation: brafx-up var(--brafx-dur) linear infinite, ma-twinkle 5.5s ease-in-out infinite alternate;
+}
+
+/* the soft halo behind each fly, one size up and far dimmer */
+.ma-haze {
+  --brafx-tile: 460px;
+  --brafx-dur: 78s;
+  --brafx-delay: -20s;
+  background-image:
+    radial-gradient(9px 9px at 46px 88px, oklch(.82 .13 78 / .28), transparent 72%),
+    radial-gradient(8px 8px at 168px 214px, oklch(.82 .13 78 / .22), transparent 72%),
+    radial-gradient(9px 9px at 268px 62px, oklch(.82 .13 78 / .26), transparent 72%),
+    radial-gradient(7px 7px at 352px 300px, oklch(.82 .13 78 / .2), transparent 72%),
+    radial-gradient(10px 10px at 92px 372px, oklch(.82 .13 78 / .24), transparent 72%);
+  opacity: .8;
+  animation: brafx-up var(--brafx-dur) linear infinite, ma-twinkle 8s ease-in-out infinite alternate;
+}
+
+@keyframes ma-twinkle {
+  from { filter: brightness(.75); }
+  to { filter: brightness(1.15); }
+}
+
+/* ------------------------------------------------------------------ scrollbar */
+
+html[data-bra-theme="matsuri"]::-webkit-scrollbar { width: 10px; }
+
+html[data-bra-theme="matsuri"]::-webkit-scrollbar-track { background: #0d0d0f; }
+
+html[data-bra-theme="matsuri"]::-webkit-scrollbar-thumb {
+  background: linear-gradient(to bottom, #3c3550, #a97c3f);
+  border-radius: 6px;
+}
+
+html[data-bra-theme="matsuri"]:root ::selection {
+  background: oklch(.82 .13 78 / .32);
+  color: #fff;
+}
+
+/* lantern light spilling out of the header */
+html[data-bra-theme="matsuri"]:root .top-head {
+  /* lantern light spilling out of the header — the one cue that survives at
+     thumbnail size, where the lantern caps and fireflies are barely there */
+  background-image: radial-gradient(120% 180% at 86% -40%, oklch(.82 .13 78 / .16), transparent 64%);
+  box-shadow: 0 14px 46px oklch(.82 .13 78 / .12);
+}
+
+html[data-bra-theme="matsuri"]:root header a[href$="/home"] img {
+  filter: hue-rotate(-45deg) saturate(1.2) brightness(1.03);
+}

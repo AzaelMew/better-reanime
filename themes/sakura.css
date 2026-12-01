@@ -1,0 +1,222 @@
+/* ============================================================================
+   Better Re:ANIME — Sakura (unofficial)
+   Hanami in February: ink-plum night, blossom-pink chrome, petals drifting
+   down over the poster grid. Same architecture as the site's own seasonal
+   skins: a palette override on <html>, decorated primary chrome and poster
+   corners, and a fixed particle layer from themes/fx.css.
+   Applied by <html data-bra-theme="sakura">.
+   ========================================================================== */
+
+@import url("fx.css");
+
+html[data-bra-theme="sakura"]:root {
+  --background: #120a10;
+  --card: #1a1017;
+  --border: oklch(.80 .13 352 / .18);
+  --primary: oklch(.80 .13 352);
+  --primary-foreground: #2b0714;
+  --sidebar-primary: oklch(.80 .13 352);
+  --sidebar-primary-foreground: #2b0714;
+  --ring: oklch(.72 .16 340);
+
+  --sk-petal: #ffd0e2;
+  --sk-blush: #f79cc2;
+  --sk-deep: #c2416d;
+  --sk-ink: #2b0714;
+  --sk-bark: #3d2129;
+
+  background-color: #120a10 !important;
+  color-scheme: dark;
+}
+
+/* ------------------------------------------------------------ primary chrome */
+
+html[data-bra-theme="sakura"]:root :is(button, a).bg-primary,
+html[data-bra-theme="sakura"]:root .header-cta {
+  position: relative;
+  overflow: visible;
+  /* the site chamfers these with clip-path, which would eat the petals that
+     stick out past the pill */
+  clip-path: none;
+  border-radius: 999px;
+  color: var(--sk-ink);
+  background-image: linear-gradient(152deg, #fff2f7, var(--sk-petal) 34%, var(--sk-blush) 72%, var(--sk-deep));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / .62),
+    inset 0 1px 0 rgb(255 255 255 / .85),
+    0 6px 20px oklch(.72 .16 340 / .22);
+  text-shadow: 0 1px 0 rgb(255 255 255 / .5);
+  transition: filter .22s ease, box-shadow .22s ease, transform .22s ease;
+}
+
+html[data-bra-theme="sakura"]:root :is(button, a).bg-primary:hover,
+html[data-bra-theme="sakura"]:root .header-cta:hover {
+  filter: brightness(1.05) saturate(1.05);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / .8),
+    inset 0 1px 0 #fff,
+    0 10px 30px oklch(.72 .16 340 / .34);
+}
+
+/* a petal resting on each end of the header button */
+html[data-bra-theme="sakura"]:root .header-cta:before,
+html[data-bra-theme="sakura"]:root .header-cta:after {
+  content: "";
+  position: absolute;
+  z-index: 30;
+  width: 18px;
+  height: 18px;
+  background: linear-gradient(160deg, #fffafd, #ffd0e2 62%, var(--sk-blush));
+  border-radius: 62% 6% 62% 6%;
+  box-shadow:
+    inset -1px -2px 0 rgb(194 65 109 / .38),
+    0 2px 10px oklch(.55 .16 340 / .45);
+  pointer-events: none;
+}
+
+html[data-bra-theme="sakura"]:root .header-cta:before {
+  top: -12px;
+  left: -5px;
+  rotate: 26deg;
+  scale: .78;
+}
+
+html[data-bra-theme="sakura"]:root .header-cta:after {
+  top: -13px;
+  right: -3px;
+  rotate: -17deg;
+}
+
+/* badges and the little progress ticks pick up blossom instead of lime */
+html[data-bra-theme="sakura"]:root :is(.sb-badge, .bn-badge) {
+  background-color: var(--sk-deep);
+  color: #fff5f9;
+}
+
+html[data-bra-theme="sakura"]:root .h-6.w-1.rounded-full.bg-primary {
+  background: linear-gradient(to bottom, #fff5fa 0 12%, var(--sk-petal) 40%, var(--sk-blush) 100%);
+  border-radius: 999px;
+}
+
+/* ------------------------------------------------------------ poster corners */
+
+html[data-bra-theme="sakura"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:before,
+html[data-bra-theme="sakura"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:after {
+  content: "";
+  position: absolute;
+  z-index: 20;
+  background: url(img/sk-blossom.svg) 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(.6) rotate(-10deg);
+  transition: opacity .45s ease, transform .65s cubic-bezier(.2,.8,.2,1);
+}
+
+html[data-bra-theme="sakura"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:before {
+  top: -7%;
+  left: -7%;
+  width: 58%;
+  aspect-ratio: 1 / 1;
+  transform-origin: 0 0;
+}
+
+html[data-bra-theme="sakura"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:after {
+  right: -5%;
+  bottom: -4%;
+  width: 30%;
+  aspect-ratio: 1 / 1;
+  transform-origin: 100% 100%;
+  rotate: 172deg;
+  opacity: 0;
+  transform: scale(.5) rotate(30deg);
+}
+
+@media (hover: hover) {
+  html[data-bra-theme="sakura"]:root a.group:hover > .aspect-\[3\/4\] > .overflow-hidden:before {
+    opacity: .92;
+    transform: none;
+  }
+  html[data-bra-theme="sakura"]:root a.group:hover > .aspect-\[3\/4\] > .overflow-hidden:after {
+    opacity: .55;
+    transform: none;
+    transition-delay: .08s;
+  }
+  html[data-bra-theme="sakura"]:root a.group img {
+    transition: filter .4s ease;
+  }
+  html[data-bra-theme="sakura"]:root a.group:hover img {
+    filter: saturate(1.06) brightness(1.03);
+  }
+}
+
+/* ------------------------------------------------------------------- spinner */
+
+html[data-bra-theme="sakura"]:root svg.lucide-loader-circle {
+  background-color: currentColor;
+  -webkit-mask: url(img/sk-blossom.svg) center / contain no-repeat;
+  mask: url(img/sk-blossom.svg) center / contain no-repeat;
+}
+
+html[data-bra-theme="sakura"]:root svg.lucide-loader-circle > * {
+  display: none;
+}
+
+/* ------------------------------------------------------------ falling petals */
+
+.brafx-sk {
+  --brafx-sway-dur: 15s;
+  /* thin the petals out over body copy instead of raining on the headline */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 12%, rgb(0 0 0 / .5) 44%, transparent 86%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 12%, rgb(0 0 0 / .5) 44%, transparent 86%);
+}
+
+.sk-far {
+  --brafx-tile: 620px;
+  --brafx-dur: 48s;
+  background-image: url(img/sk-petals.svg);
+  opacity: .34;
+}
+
+.sk-mid {
+  --brafx-tile: 520px;
+  --brafx-dur: 34s;
+  --brafx-delay: -8s;
+  background-image: url(img/sk-petals.svg);
+  opacity: .5;
+}
+
+.sk-near {
+  --brafx-tile: 430px;
+  --brafx-dur: 24s;
+  --brafx-delay: -15s;
+  background-image: url(img/sk-petals.svg);
+  opacity: .7;
+  filter: saturate(1.12);
+}
+
+.brafx-sk .brafx-a .brafx-sway { animation-delay: -2s; }
+.brafx-sk .brafx-b .brafx-sway { animation-delay: -6s; }
+.brafx-sk .brafx-c .brafx-sway { animation-delay: -10s; }
+
+/* ------------------------------------------------------------------ scrollbar */
+
+html[data-bra-theme="sakura"]::-webkit-scrollbar { width: 10px; }
+
+html[data-bra-theme="sakura"]::-webkit-scrollbar-track { background: #0d0d0f; }
+
+html[data-bra-theme="sakura"]::-webkit-scrollbar-thumb {
+  background: linear-gradient(to bottom, #5e2038, #b7698c);
+  border-radius: 6px;
+}
+
+html[data-bra-theme="sakura"]:root ::selection {
+  background: oklch(.80 .13 352 / .34);
+  color: #fff;
+}
+
+/* the site's logo is lime; only its accent pixels carry colour, so a hue shift
+   tints it pink without repainting the white letterforms */
+html[data-bra-theme="sakura"]:root header a[href$="/home"] img {
+  filter: hue-rotate(-85deg) saturate(1.7) brightness(1.04);
+}

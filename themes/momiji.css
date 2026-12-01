@@ -1,0 +1,209 @@
+/* ============================================================================
+   Better Re:ANIME — Momiji (unofficial)
+   Autumn dusk: rust, amber and a copper sky. Maple leaves turn over the poster
+   grid on hover and fall behind the header. Built on themes/fx.css.
+   Applied by <html data-bra-theme="momiji">.
+   ========================================================================== */
+
+@import url("fx.css");
+
+html[data-bra-theme="momiji"]:root {
+  --background: #120b08;
+  --card: #1b120d;
+  --border: oklch(.74 .17 38 / .18);
+  --primary: oklch(.74 .17 38);
+  --primary-foreground: #24100a;
+  --sidebar-primary: oklch(.74 .17 38);
+  --sidebar-primary-foreground: #24100a;
+  --ring: oklch(.66 .17 45);
+
+  --mj-leaf: #f2793f;
+  --mj-rust: #c8411c;
+  --mj-gold: #ffb066;
+  --mj-ink: #24100a;
+  --mj-bark: #3a2015;
+
+  background-color: #120b08 !important;
+  color-scheme: dark;
+}
+
+/* ------------------------------------------------------------ primary chrome */
+
+html[data-bra-theme="momiji"]:root :is(button, a).bg-primary,
+html[data-bra-theme="momiji"]:root .header-cta {
+  position: relative;
+  overflow: visible;
+  /* the leaf pinned to the button top would be clipped by the site's chamfer */
+  clip-path: none;
+  color: var(--mj-ink);
+  background-image: linear-gradient(152deg, oklch(.92 .08 76), var(--mj-gold) 30%, var(--mj-leaf) 68%, var(--mj-rust));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 226 196 / .5),
+    inset 0 1px 0 rgb(255 255 255 / .4),
+    0 6px 20px oklch(.55 .15 35 / .28);
+  text-shadow: 0 1px 0 rgb(255 220 180 / .35);
+  transition: filter .22s ease, box-shadow .22s ease;
+}
+
+html[data-bra-theme="momiji"]:root :is(button, a).bg-primary:hover,
+html[data-bra-theme="momiji"]:root .header-cta:hover {
+  filter: brightness(1.06) saturate(1.08);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 240 214 / .7),
+    inset 0 1px 0 rgb(255 255 255 / .55),
+    0 8px 28px oklch(.62 .17 40 / .42);
+}
+
+/* one maple leaf pinned to the right end of the header button */
+html[data-bra-theme="momiji"]:root .header-cta:after {
+  content: "";
+  position: absolute;
+  z-index: 30;
+  top: -10px;
+  right: 10px;
+  width: 22px;
+  height: 22px;
+  background: url(img/mj-leaf.svg) 0 0 / 100% 100% no-repeat;
+  rotate: 14deg;
+  opacity: .85;
+  filter: drop-shadow(0 2px 4px oklch(.45 .15 30 / .45));
+  pointer-events: none;
+  transition: rotate .3s ease, opacity .3s ease;
+}
+
+html[data-bra-theme="momiji"]:root .header-cta:hover:after {
+  rotate: 26deg;
+  opacity: 1;
+}
+
+html[data-bra-theme="momiji"]:root :is(.sb-badge, .bn-badge) {
+  background-color: var(--mj-rust);
+  color: #fff3e6;
+}
+
+html[data-bra-theme="momiji"]:root .h-6.w-1.rounded-full.bg-primary {
+  background: linear-gradient(to bottom, #fff1dd 0 12%, var(--mj-gold) 42%, var(--mj-leaf) 100%);
+  border-radius: 999px;
+}
+
+/* ------------------------------------------------------------ poster corners */
+
+html[data-bra-theme="momiji"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:before,
+html[data-bra-theme="momiji"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:after {
+  content: "";
+  position: absolute;
+  z-index: 20;
+  background: url(img/mj-leaf.svg) 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 6px 14px oklch(.25 .1 30 / .55));
+  transition: opacity .4s ease, transform .6s cubic-bezier(.2,.8,.2,1);
+}
+
+html[data-bra-theme="momiji"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:before {
+  top: -4%;
+  left: -8%;
+  width: 42%;
+  aspect-ratio: 1 / 1;
+  transform: scale(.55) rotate(-26deg);
+  transform-origin: 0 0;
+}
+
+html[data-bra-theme="momiji"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:after {
+  right: -4%;
+  bottom: -3%;
+  width: 26%;
+  aspect-ratio: 1 / 1;
+  transform: scale(.5) rotate(38deg);
+  transform-origin: 100% 100%;
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  html[data-bra-theme="momiji"]:root a.group:hover > .aspect-\[3\/4\] > .overflow-hidden:before {
+    opacity: .9;
+    transform: rotate(-8deg) translateY(2%);
+  }
+  html[data-bra-theme="momiji"]:root a.group:hover > .aspect-\[3\/4\] > .overflow-hidden:after {
+    opacity: .7;
+    transform: rotate(14deg);
+    transition-delay: .07s;
+  }
+  html[data-bra-theme="momiji"]:root a.group:hover img {
+    filter: saturate(1.08) brightness(1.03);
+  }
+}
+
+/* ------------------------------------------------------------------- spinner */
+
+html[data-bra-theme="momiji"]:root svg.lucide-loader-circle {
+  background-color: currentColor;
+  -webkit-mask: url(img/mj-leaf.svg) center / contain no-repeat;
+  mask: url(img/mj-leaf.svg) center / contain no-repeat;
+}
+
+html[data-bra-theme="momiji"]:root svg.lucide-loader-circle > * {
+  display: none;
+}
+
+/* ------------------------------------------------------------- falling leaves */
+
+.brafx-mj {
+  --brafx-sway-dur: 13s;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 14%, rgb(0 0 0 / .55) 48%, transparent 88%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 14%, rgb(0 0 0 / .55) 48%, transparent 88%);
+}
+
+.mj-far {
+  --brafx-tile: 600px;
+  --brafx-dur: 54s;
+  background-image: url(img/mj-leaves.svg);
+  opacity: .30;
+  filter: blur(.4px);
+}
+
+.mj-mid {
+  --brafx-tile: 500px;
+  --brafx-dur: 40s;
+  --brafx-delay: -12s;
+  background-image: url(img/mj-leaves.svg);
+  opacity: .46;
+}
+
+.mj-near {
+  --brafx-tile: 420px;
+  --brafx-dur: 27s;
+  --brafx-delay: -6s;
+  background-image: url(img/mj-leaves.svg);
+  opacity: .6;
+  filter: saturate(1.1);
+}
+
+.brafx-mj .brafx-a .brafx-sway { animation-delay: -4s; }
+.brafx-mj .brafx-b .brafx-sway { animation-delay: -8s; }
+.brafx-mj .brafx-c .brafx-sway { animation-delay: -1s; }
+
+/* ------------------------------------------------------------------ scrollbar */
+
+html[data-bra-theme="momiji"]::-webkit-scrollbar { width: 10px; }
+
+html[data-bra-theme="momiji"]::-webkit-scrollbar-track { background: #0d0d0f; }
+
+html[data-bra-theme="momiji"]::-webkit-scrollbar-thumb {
+  background: linear-gradient(to bottom, #5e2010, #b8552a);
+  border-radius: 6px;
+}
+
+html[data-bra-theme="momiji"]:root ::selection {
+  background: oklch(.74 .17 38 / .34);
+  color: #fff;
+}
+
+/* the header picks up a copper underglow so the warm palette reaches the chrome */
+html[data-bra-theme="momiji"]:root .top-head {
+  box-shadow: 0 12px 40px oklch(.62 .17 40 / .10);
+}
+
+html[data-bra-theme="momiji"]:root header a[href$="/home"] img {
+  filter: hue-rotate(-58deg) saturate(1.3) brightness(1.03);
+}

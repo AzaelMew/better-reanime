@@ -1,0 +1,220 @@
+/* ============================================================================
+   Better Re:ANIME — Neon District (unofficial)
+   Cyan over a black street, magenta bleeding off every edge: chamfered neon
+   buttons, bracketed posters that glitch on hover, CRT scanlines and a grid
+   horizon below the fold.
+   Applied by <html data-bra-theme="cyberpunk">.
+   ========================================================================== */
+
+@import url("fx.css");
+
+html[data-bra-theme="cyberpunk"]:root {
+  --background: #06070d;
+  --card: #0c1020;
+  --border: oklch(.86 .16 195 / .22);
+  --primary: oklch(.86 .16 195);
+  --primary-foreground: #04121a;
+  --sidebar-primary: oklch(.86 .16 195);
+  --sidebar-primary-foreground: #04121a;
+  --ring: oklch(.66 .26 342);
+
+  --cy-cyan: #34e8ff;
+  --cy-cyan-dim: oklch(.86 .16 195 / .45);
+  --cy-magenta: #ff2ea6;
+  --cy-ink: #04121a;
+
+  background-color: #06070d !important;
+  color-scheme: dark;
+}
+
+/* --------------------------------------------------------------- neon chrome */
+
+html[data-bra-theme="cyberpunk"]:root :is(button, a).bg-primary,
+html[data-bra-theme="cyberpunk"]:root .header-cta {
+  position: relative;
+  overflow: visible;
+  color: var(--cy-ink);
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  background-image: linear-gradient(180deg, #7ff3ff, var(--cy-cyan) 46%, #12a8c8);
+  /* no chamfer here: clip-path would slice off the magenta offset shadow that
+     is the whole point of this button */
+  clip-path: none;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / .5),
+    4px 4px 0 0 var(--cy-magenta),
+    0 0 22px oklch(.86 .16 195 / .35);
+  text-shadow: 0 1px 0 rgb(255 255 255 / .45);
+  transition: box-shadow .18s ease, filter .18s ease, transform .18s ease;
+}
+
+html[data-bra-theme="cyberpunk"]:root :is(button, a).bg-primary:hover,
+html[data-bra-theme="cyberpunk"]:root .header-cta:hover {
+  filter: brightness(1.08);
+  transform: translate(-1px, -1px);
+  box-shadow:
+    inset 0 0 0 1px #fff,
+    6px 6px 0 0 var(--cy-magenta),
+    0 0 30px oklch(.86 .16 195 / .55);
+}
+
+html[data-bra-theme="cyberpunk"]:root :is(.sb-badge, .bn-badge) {
+  background-color: var(--cy-magenta);
+  color: #1a0210;
+  box-shadow: 0 0 10px oklch(.66 .26 342 / .5);
+}
+
+html[data-bra-theme="cyberpunk"]:root .h-6.w-1.rounded-full.bg-primary {
+  background: linear-gradient(to bottom, #fff 0 10%, var(--cy-cyan) 42%, var(--cy-magenta) 100%);
+  border-radius: 1px;
+}
+
+/* ----------------------------------------------------------- poster brackets */
+
+html[data-bra-theme="cyberpunk"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden {
+  box-shadow: inset 0 0 0 1px oklch(.86 .16 195 / .22);
+  transition: box-shadow .25s ease;
+}
+
+html[data-bra-theme="cyberpunk"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:before,
+html[data-bra-theme="cyberpunk"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:after {
+  content: "";
+  position: absolute;
+  z-index: 20;
+  width: 22%;
+  height: 16%;
+  pointer-events: none;
+  opacity: .55;
+  transition: width .28s cubic-bezier(.2,.8,.2,1), height .28s cubic-bezier(.2,.8,.2,1), opacity .28s ease;
+}
+
+html[data-bra-theme="cyberpunk"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:before {
+  top: 0;
+  left: 0;
+  border-top: 2px solid var(--cy-cyan);
+  border-left: 2px solid var(--cy-cyan);
+  filter: drop-shadow(0 0 5px oklch(.86 .16 195 / .6));
+}
+
+html[data-bra-theme="cyberpunk"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:after {
+  right: 0;
+  bottom: 0;
+  border-right: 2px solid var(--cy-magenta);
+  border-bottom: 2px solid var(--cy-magenta);
+  filter: drop-shadow(0 0 5px oklch(.66 .26 342 / .55));
+}
+
+@media (hover: hover) {
+  html[data-bra-theme="cyberpunk"]:root a.group:hover > .aspect-\[3\/4\] > .overflow-hidden {
+    box-shadow:
+      inset 0 0 0 1px oklch(.86 .16 195 / .5),
+      0 0 24px oklch(.86 .16 195 / .18);
+  }
+  html[data-bra-theme="cyberpunk"]:root a.group:hover > .aspect-\[3\/4\] > .overflow-hidden:before,
+  html[data-bra-theme="cyberpunk"]:root a.group:hover > .aspect-\[3\/4\] > .overflow-hidden:after {
+    opacity: 1;
+    width: 42%;
+    height: 28%;
+  }
+  html[data-bra-theme="cyberpunk"]:root a.group:hover img {
+    animation: cy-glitch .34s steps(2, end) 2;
+  }
+}
+
+@keyframes cy-glitch {
+  0% { transform: translate(0, 0); filter: none; }
+  25% { transform: translate(-2px, 1px); filter: hue-rotate(12deg) saturate(1.3); }
+  50% { transform: translate(2px, -1px); filter: hue-rotate(-10deg) contrast(1.1); }
+  75% { transform: translate(-1px, 0); filter: none; }
+  100% { transform: translate(0, 0); }
+}
+
+/* ------------------------------------------------------------------- spinner */
+
+html[data-bra-theme="cyberpunk"]:root svg.lucide-loader-circle {
+  background-color: var(--cy-cyan);
+  -webkit-mask-image: repeating-linear-gradient(180deg, #000 0 3px, transparent 3px 7px);
+  mask-image: repeating-linear-gradient(180deg, #000 0 3px, transparent 3px 7px);
+  filter: drop-shadow(0 0 6px oklch(.86 .16 195 / .7));
+}
+
+html[data-bra-theme="cyberpunk"]:root svg.lucide-loader-circle > * {
+  display: none;
+}
+
+/* ------------------------------------------------------- scan / grid / sweep */
+
+.brafx-cy {
+  inset: 0;
+  contain: paint;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.cy-scan {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(180deg, rgb(108 236 255 / .09) 0 1px, transparent 1px 3px);
+  opacity: .9;
+  pointer-events: none;
+}
+
+.cy-grid {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  bottom: 0;
+  height: 44vh;
+  background-image:
+    linear-gradient(90deg, oklch(.86 .16 195 / .42) 0 1px, transparent 1px),
+    linear-gradient(0deg, oklch(.86 .16 195 / .34) 0 1px, transparent 1px);
+  background-size: 64px 36px;
+  transform: perspective(300px) rotateX(74deg);
+  transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 86%);
+  mask-image: linear-gradient(to top, #000 10%, transparent 86%);
+  opacity: .95;
+}
+
+.cy-sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 22vh;
+  top: -30vh;
+  background: linear-gradient(to bottom, transparent, oklch(.86 .16 195 / .09) 70%, oklch(.86 .16 195 / .16));
+  animation: cy-sweep 14s cubic-bezier(.4,0,.7,1) infinite;
+  pointer-events: none;
+}
+
+@keyframes cy-sweep {
+  0%, 12% { transform: translateY(0); opacity: 0; }
+  18% { opacity: 1; }
+  64% { transform: translateY(150vh); opacity: .9; }
+  70%, 100% { transform: translateY(160vh); opacity: 0; }
+}
+
+/* ------------------------------------------------------------------ scrollbar */
+
+html[data-bra-theme="cyberpunk"]::-webkit-scrollbar { width: 10px; }
+
+html[data-bra-theme="cyberpunk"]::-webkit-scrollbar-track { background: #0d0d0f; }
+
+html[data-bra-theme="cyberpunk"]::-webkit-scrollbar-thumb {
+  background: linear-gradient(to bottom, #5c123d, #1c8fa3);
+  border-radius: 6px;
+}
+
+html[data-bra-theme="cyberpunk"]:root ::selection {
+  background: oklch(.86 .16 195 / .3);
+  color: #eafcff;
+}
+
+html[data-bra-theme="cyberpunk"]:root :focus-visible {
+  outline: 2px solid var(--cy-cyan);
+  outline-offset: 2px;
+}
+
+html[data-bra-theme="cyberpunk"]:root header a[href$="/home"] img {
+  filter: hue-rotate(115deg) saturate(1.5) drop-shadow(0 0 7px oklch(.86 .16 195 / .35));
+}
