@@ -6,6 +6,15 @@ All notable changes to this project. Format follows
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-12-02
+
+### Added
+
+- **Settings button in the site header.** A gear next to the history button opens the extension's
+  popup (picker settings and themes) in a panel under the button, so the extension works without
+  being pinned. Theme changes repaint the page behind the panel live. Click outside it or press Esc
+  to close.
+
 ## [1.2.1] — 2026-12-02
 
 ### Fixed

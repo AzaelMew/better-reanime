@@ -300,3 +300,21 @@ function wire() {
   if (BRA) BRA.watch((next) => paintTheme(next));
   if (BRA) BRA.watchAnim((next) => { anim = next; paintAnim(); });
 })().catch(() => {});
+
+/* ------------------------------------------------------------------ framed */
+
+/* random.js can also open this page in an iframe under the header gear, so the
+ * extension works without being pinned. There the frame has no natural size:
+ * report the content height to the host page, and hand Esc back so it closes
+ * the panel like the toolbar popup would. Height is all that crosses over. */
+if (window.top !== window) {
+  document.documentElement.classList.add('framed');
+  const report = () => {
+    window.parent.postMessage({ type: 'bra-popup-size', height: document.body.scrollHeight }, '*');
+  };
+  new ResizeObserver(report).observe(document.body);
+  report();
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') window.parent.postMessage({ type: 'bra-popup-close' }, '*');
+  });
+}

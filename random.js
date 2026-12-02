@@ -319,10 +319,16 @@
     <path d="M12 7v5l3 3"></path>
   </svg>`;
 
+  const SETTINGS_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+    <circle cx="12" cy="12" r="3"></circle>
+  </svg>`;
+
   /* ---------------------------------------------------------- header buttons */
 
   const BTN_ID = 'ra-random-btn';
   const HISTORY_BTN_ID = 'ra-history-btn';
+  const SETTINGS_BTN_ID = 'ra-settings-btn';
 
   function headerHost() {
     const cta = document.querySelector('header button.header-cta');
@@ -358,6 +364,25 @@
     return btn;
   }
 
+  function buildSettingsButton() {
+    const btn = document.createElement('button');
+    btn.id = SETTINGS_BTN_ID;
+    btn.type = 'button';
+    btn.className = 'ra-random-btn ra-history-btn ra-settings-btn';
+    btn.title = 'Better Re:ANIME settings';
+    btn.setAttribute('aria-label', 'Better Re:ANIME settings');
+    btn.innerHTML = SETTINGS_SVG;
+    btn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); toggleSettings(btn); });
+    return btn;
+  }
+
+  function insertAfter(id, el, host) {
+    const anchor = document.getElementById(id);
+    if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(el, anchor.nextSibling);
+    else if (host.before && host.before.parentElement === host.parent) host.parent.insertBefore(el, host.before);
+    else host.parent.appendChild(el);
+  }
+
   function mountButton() {
     const host = headerHost();
     if (!host || !host.parent) return;
@@ -368,20 +393,16 @@
       else host.parent.appendChild(btn);
     }
 
-    if (!document.getElementById(HISTORY_BTN_ID)) {
-      const hist = buildHistoryButton();
-      const anchor = document.getElementById(BTN_ID);
-      if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(hist, anchor.nextSibling);
-      else if (host.before && host.before.parentElement === host.parent) host.parent.insertBefore(hist, host.before);
-      else host.parent.appendChild(hist);
-    }
+    if (!document.getElementById(HISTORY_BTN_ID)) insertAfter(BTN_ID, buildHistoryButton(), host);
+    if (!document.getElementById(SETTINGS_BTN_ID)) insertAfter(HISTORY_BTN_ID, buildSettingsButton(), host);
   }
 
   let observer = null;
   function watchHeader() {
     if (observer) return;
     observer = new MutationObserver(() => {
-      if (!document.getElementById(BTN_ID) || !document.getElementById(HISTORY_BTN_ID)) mountButton();
+      if (!document.getElementById(BTN_ID) || !document.getElementById(HISTORY_BTN_ID) ||
+          !document.getElementById(SETTINGS_BTN_ID)) mountButton();
     });
     observer.observe(document.documentElement, { childList: true, subtree: true });
   }
@@ -423,6 +444,15 @@
       animation: fade .16s ease-out;
     }
     @keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+    /* Settings: the extension popup in an iframe, dropped under the gear like
+     * a menu. No dim/blur — the theme you pick repaints the page behind it. */
+    .stage.settings { display: block; padding: 0; background: transparent; backdrop-filter: none; animation: none; }
+    .settings-frame {
+      position: fixed; width: 340px; height: 480px; border: 0; display: block;
+      background: var(--ra-bg, #0b0d0b);
+      box-shadow: 0 18px 50px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.12);
+      animation: rise .16s ease-out;
+    }
     @keyframes rise { from { opacity: 0; transform: translateY(10px) scale(.99) } to { opacity: 1; transform: none } }
     @keyframes spin { to { transform: rotate(360deg) } }
     @keyframes shimmer { 0% { background-position: -320px 0 } 100% { background-position: 320px 0 } }
@@ -448,7 +478,6 @@
     .poster {
       position: relative; width: 100%; align-self: stretch; min-height: 264px;
       background: var(--ra-panel, #141614); border: 1px solid rgba(255,255,255,.08); overflow: hidden;
-      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
     }
     .poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .poster.skeleton, .sk {
@@ -637,6 +666,7 @@
 
   function closeOverlay() {
     rollSeq++; /* a roll still in flight must not re-open the stage */
+    settingsFrame = null;
     if (overlay) { overlay.remove(); overlay = null; }
     if (host) host.style.display = 'none';
     document.documentElement.style.removeProperty('overflow');
@@ -645,6 +675,7 @@
   function openOverlay() {
     ensureHost();
     host.style.display = 'block';
+    settingsFrame = null;
     if (overlay) overlay.remove();
     overlay = document.createElement('div');
     overlay.className = 'stage';
@@ -658,6 +689,58 @@
     root.appendChild(overlay);
     document.documentElement.style.overflow = 'hidden';
     return overlay;
+  }
+
+  /* ---------------------------------------------------------------- settings */
+
+  /* The gear opens popup.html — the same page as the toolbar popup — in an
+   * iframe under the button, so the extension doesn't need to be pinned.
+   * popup.js reports its height and Esc back over postMessage. */
+  let settingsFrame = null;
+  let settingsWired = false;
+
+  function placeSettings(btn) {
+    if (!settingsFrame) return;
+    const r = btn && btn.isConnected ? btn.getBoundingClientRect() : null;
+    const top = r ? r.bottom + 8 : 64;
+    const w = Math.min(340, innerWidth - 16);
+    const left = r ? Math.min(Math.max(8, r.right - w), innerWidth - w - 8) : innerWidth - w - 8;
+    settingsFrame.style.top = `${top}px`;
+    settingsFrame.style.left = `${left}px`;
+    settingsFrame.style.width = `${w}px`;
+    settingsFrame.style.maxHeight = `${innerHeight - top - 12}px`;
+  }
+
+  function toggleSettings(btn) {
+    if (settingsFrame) { closeOverlay(); return; }
+    wireSettings();
+    closeOverlay();
+    openOverlay();
+    /* A menu, not a modal: keep the page scrollbar so nothing shifts under it. */
+    document.documentElement.style.removeProperty('overflow');
+    overlay.classList.add('settings');
+    settingsFrame = document.createElement('iframe');
+    settingsFrame.className = 'settings-frame';
+    settingsFrame.title = 'Better Re:ANIME settings';
+    settingsFrame.src = chrome.runtime.getURL('popup.html');
+    overlay.appendChild(settingsFrame);
+    placeSettings(btn);
+    settingsFrame.addEventListener('load', () => { try { settingsFrame.focus(); } catch {} });
+  }
+
+  function wireSettings() {
+    if (settingsWired) return;
+    settingsWired = true;
+    const extOrigin = new URL(chrome.runtime.getURL('')).origin;
+    window.addEventListener('message', (e) => {
+      if (!settingsFrame || e.source !== settingsFrame.contentWindow || e.origin !== extOrigin) return;
+      const d = e.data || {};
+      if (d.type === 'bra-popup-size' && d.height > 0) settingsFrame.style.height = `${Math.ceil(d.height)}px`;
+      else if (d.type === 'bra-popup-close') closeOverlay();
+    });
+    window.addEventListener('resize', () => {
+      if (settingsFrame && settingsFrame.isConnected) placeSettings(document.getElementById(SETTINGS_BTN_ID));
+    });
   }
 
   function renderLoading() {
