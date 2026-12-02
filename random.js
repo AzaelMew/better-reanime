@@ -107,19 +107,25 @@
   async function getTotals(formats) {
     let cache = null;
     try { cache = JSON.parse(sessionStorage.getItem(TOTALS_KEY)); } catch {}
-    if (cache && cache.at && Date.now() - cache.at < TOTALS_TTL &&
-        formats.every((f) => typeof cache.totals[f] === 'number')) {
-      return cache.totals;
+    const cached = cache && typeof cache.totals === 'object' ? cache.totals : null;
+    if (cached && cache.at && Date.now() - cache.at < TOTALS_TTL &&
+        formats.every((f) => typeof cached[f] === 'number')) {
+      return cached;
     }
-    const totals = cache && cache.totals ? { ...cache.totals } : {};
+    const totals = cached ? { ...cached } : {};
     await Promise.all(formats.map(async (fmt) => {
       if (typeof totals[fmt] === 'number') return;
       try {
         const d = await getJSON(`${API}/search?q=&format=${fmt}&limit=1`);
         totals[fmt] = d.total || 0;
-      } catch { totals[fmt] = 0; }
+      } catch { /* leave the key unset: a failure must not become a 0 for 6h */ }
     }));
-    try { sessionStorage.setItem(TOTALS_KEY, JSON.stringify({ at: Date.now(), totals })); } catch {}
+    /* Only a complete answer is worth caching. A partial write would either
+     * hide the failed format until the TTL ends, or re-stamp stale numbers
+     * with a fresh `at` on every failed retry. */
+    if (formats.every((f) => typeof totals[f] === 'number')) {
+      try { sessionStorage.setItem(TOTALS_KEY, JSON.stringify({ at: Date.now(), totals })); } catch {}
+    }
     return totals;
   }
 
@@ -128,14 +134,19 @@
   const OFFSET_CAP = { TV: 4700, MOVIE: 3000, OVA: 1900, ONA: 2400, SPECIAL: 1100 };
 
   function weightedFormat(formats, totals) {
-    const weights = formats.map((f) => Math.max(totals[f] || 0, 1));
+    /* A format whose total never arrived has no weight — picking it at 1
+     * against thousands would make it a 1-in-N accident, so leave it out of
+     * this roll instead of pretending it is empty. */
+    const known = formats.filter((f) => typeof totals[f] === 'number' && totals[f] > 0);
+    const pool = known.length ? known : formats;
+    const weights = pool.map((f) => Math.max(totals[f] || 0, 1));
     const sum = weights.reduce((a, b) => a + b, 0);
     let roll = Math.random() * sum;
-    for (let i = 0; i < formats.length; i++) {
+    for (let i = 0; i < pool.length; i++) {
       roll -= weights[i];
-      if (roll <= 0) return formats[i];
+      if (roll <= 0) return pool[i];
     }
-    return formats[formats.length - 1];
+    return pool[pool.length - 1];
   }
 
   const POOL_TTL = 10 * 60 * 1000;
@@ -143,8 +154,11 @@
   async function confirm(pick, settings) {
     let detail = null;
     try { detail = await getJSON(`${API}/anime/${pick.anime_id}`); } catch {}
-    if (detail && detail.can_watch === false) return null;
-    if (settings.excludeAdult && detail && detail.is_adult) return null;
+    /* No detail means no can_watch and no is_adult answer. Fail closed: let
+     * the roll try another title instead of showing something unchecked. */
+    if (!detail) return null;
+    if (detail.can_watch === false) return null;
+    if (settings.excludeAdult && detail.is_adult) return null;
     return { pick, detail };
   }
 
@@ -159,7 +173,9 @@
     const jobs = [];
     for (const fmt of formats) {
       const cap = Math.min(OFFSET_CAP[fmt] || 3000, 3100);
-      for (let off = 0; off < cap; off += 300) jobs.push([fmt, off]);
+      /* Step one page (100), not three: search positions 100-299 used to be
+       * unreachable, so an 8.5-rated show at 150 could never be picked. */
+      for (let off = 0; off < cap; off += 100) jobs.push([fmt, off]);
     }
 
     const found = new Map();
@@ -394,21 +410,13 @@
 
   /* ----------------------------------------------------------------- theme */
 
+  /* lib/theme.js runs first in this content script (manifest.json), so
+   * window.__bra is always defined; a second palette here would only drift. */
   const BRA = window.__bra;
-  const FALLBACK_THEME = {
-    acc: 'oklch(76.8% .233 130.85)',
-    accInk: '#04140a',
-    bg: '#0b0d0b',
-    panel: '#141614',
-    row: '#101410',
-    rowHi: '#161b16',
-    glowA: 'oklch(76.8% .233 130.85 / .10)',
-    glowB: 'oklch(76.8% .233 130.85 / .05)'
-  };
 
   function applyTheme(name) {
     if (!host) return;
-    const t = (BRA && BRA.tokens(name)) || FALLBACK_THEME;
+    const t = BRA.tokens(name);
     const map = {
       '--ra-acc': t.acc,
       '--ra-acc-ink': t.accInk,
@@ -650,6 +658,7 @@
   }
 
   function closeOverlay() {
+    rollSeq++; /* a roll still in flight must not re-open the stage */
     if (overlay) { overlay.remove(); overlay = null; }
     if (host) host.style.display = 'none';
     document.documentElement.style.removeProperty('overflow');
@@ -690,12 +699,11 @@
       </div>`;
   }
 
-  function renderCard(view, error) {
-    if (!overlay) return;
+  function cardHTML(view, error) {
     const meta = [];
     if (view) {
-      if (view.year) meta.push(`<span class="pill">${view.year}</span>`);
-      if (view.status) meta.push(`<span class="pill">${view.status}</span>`);
+      if (view.year) meta.push(`<span class="pill">${escapeHTML(view.year)}</span>`);
+      if (view.status) meta.push(`<span class="pill">${escapeHTML(view.status)}</span>`);
       if (view.score) meta.push(`<span class="pill score">★ ${view.score.toFixed(1)}</span>`);
       if (view.episodes) meta.push(`<span class="pill">${view.episodes} ep</span>`);
       if (view.subbed) meta.push(`<span class="pill">SUB ${view.subbed}</span>`);
@@ -704,12 +712,12 @@
     const genres = view && view.genres.length
       ? view.genres.map((g) => `<span class="pill">${escapeHTML(g)}</span>`).join('') : '';
 
-    overlay.innerHTML = `
+    return `
       <div class="card" role="dialog" aria-modal="true" aria-label="Random anime">
         <button class="close" type="button" aria-label="Close">✕</button>
-        <div class="poster">${view && view.cover ? `<img alt="" src="${view.cover}">` : ''}</div>
+        <div class="poster">${view && view.cover ? `<img alt="" src="${escapeHTML(view.cover)}">` : ''}</div>
         <div class="body">
-          <div class="kicker">Random pick <span class="badge">${view ? view.format : '—'}</span></div>
+          <div class="kicker">Random pick <span class="badge">${escapeHTML(view ? view.format : '—')}</span></div>
           <h2>${view ? escapeHTML(view.title) : 'No luck'}</h2>
           <div class="meta">${meta.join('')}${genres}</div>
           <p class="desc">${error ? `<span class="err">${escapeHTML(error)}</span>` : escapeHTML(view ? view.desc : '')}</p>
@@ -721,6 +729,11 @@
           </div>
         </div>
       </div>`;
+  }
+
+  function renderCard(view, error) {
+    if (!overlay) return;
+    overlay.innerHTML = cardHTML(view, error);
 
     overlay.querySelector('.close').addEventListener('click', closeOverlay);
     const posterImg = overlay.querySelector('.poster img');
@@ -834,10 +847,12 @@
   /* ------------------------------------------------------------------ flow */
 
   let busy = false;
+  let rollSeq = 0;
 
   async function triggerRoll(originEl) {
     if (busy) return;
     busy = true;
+    const seq = ++rollSeq;
     const btn = document.getElementById(BTN_ID);
     if (btn) btn.dataset.busy = '1';
     if (originEl && originEl.setAttribute) originEl.setAttribute('disabled', 'disabled');
@@ -856,11 +871,14 @@
       openOverlay();
       renderLoading();
       const { pick, detail } = await roll(settings);
+      /* Esc or a backdrop click while it was rolling bumped rollSeq: drop the
+       * result instead of popping the card back open on the user. */
+      if (seq !== rollSeq) return;
       const view = candidateView(pick, detail);
       await remember(view);
-      if (!overlay) openOverlay();
       renderCard(view, null);
     } catch (err) {
+      if (seq !== rollSeq) return;
       if (!overlay) openOverlay();
       renderCard(null, (err && err.message) || 'Something went wrong.');
     } finally {
@@ -878,10 +896,8 @@
     mountButton();
     watchHeader();
 
-    if (BRA) {
-      BRA.get().then((name) => { currentTheme = name; applyTheme(name); });
-      BRA.watch((name) => { currentTheme = name; applyTheme(name); });
-    }
+    BRA.get().then((name) => { currentTheme = name; applyTheme(name); });
+    BRA.watch((name) => { currentTheme = name; applyTheme(name); });
 
     document.addEventListener('keydown', (e) => {
       if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'r' || e.key === 'R')) {
@@ -895,10 +911,19 @@
       }
     });
 
-    let last = location.href;
-    setInterval(() => {
-      if (location.href !== last) { last = location.href; mountButton(); }
-    }, 700);
+    /* No URL timer: watchHeader's MutationObserver already remounts on every
+     * header re-render, and an SPA navigation that keeps the buttons needs no
+     * remount at all. */
+  }
+
+  /* Test hook: tests/random.test.js parks a sentinel on window before loading
+   * this file, so a real page pays one property read and gets nothing. */
+  if (window.__raRandomTest) {
+    window.__raRandomTest = {
+      TOTALS_KEY,
+      roll, confirm, getTotals, weightedFormat, harvestPool, cardHTML, escapeHTML,
+      triggerRoll, closeOverlay
+    };
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
