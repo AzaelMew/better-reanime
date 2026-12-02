@@ -37,7 +37,7 @@ the same palette.
 | --- | --- | --- |
 | **Site default** | Official | Nothing is injected; whatever the site is wearing stays. |
 | **Christmas (Frost)** | Official | The site's own winter skin: icy chrome, snow-capped buttons, falling snow. |
-| **Halloween** | Unofficial | Pumpkin and plum, cobwebbed poster corners, falling bats. |
+| **Halloween** | Official | Pumpkin and plum, cobwebbed poster corners, falling bats. |
 | **Sakura** | Unofficial | Blossom pink, petals drifting down, a five-petal blossom in the poster corners. |
 | **Summer Matsuri** | Unofficial | Indigo night; the CTA becomes a paper lantern with cord and tassel; fireflies rise; hanabi on hover. |
 | **Momiji** | Unofficial | Maple dusk — rust and amber, turning leaves over the grid. |
