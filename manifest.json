@@ -1,14 +1,16 @@
 {
   "manifest_version": 3,
   "name": "Better Re:ANIME",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Random anime picker (TV, movies, OVA, ONA, specials) plus ten selectable themes for reanime.cz — the site's own skins and eight the extension adds.",
   "permissions": [
     "storage"
   ],
   "host_permissions": [
     "https://reanime.cz/*",
-    "https://*.reanime.cz/*"
+    "https://*.reanime.cz/*",
+    "https://flixcloud.cc/*",
+    "https://*.flixcloud.cc/*"
   ],
   "content_scripts": [
     {
@@ -37,6 +39,21 @@
       ],
       "run_at": "document_idle",
       "all_frames": false
+    },
+    {
+      "matches": [
+        "https://flixcloud.cc/*",
+        "https://*.flixcloud.cc/*"
+      ],
+      "js": [
+        "lib/theme.js",
+        "themes/player.js"
+      ],
+      "css": [
+        "themes/player.css"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
     }
   ],
   "web_accessible_resources": [

@@ -136,13 +136,14 @@
   @keyframes bra-pop-rise { to { background-position: 0 -215px; } }
   @keyframes bra-pop-drift { to { background-position: 300px 0; } }
   @keyframes bra-pop-twinkle { from { filter: brightness(.8); } to { filter: brightness(1.2); } }
-  @media (prefers-reduced-motion: reduce) {
-    .fx { animation: none !important; }
-    body[data-theme="sakura"] .fx,
-    body[data-theme="matsuri"] .fx,
-    body[data-theme="momiji"] .fx,
-    body[data-theme="hatsumode"] .fx { opacity: .25; }
-  }
+  /* The popup's own ambience follows the same switch as the skins: on it moves,
+     off it freezes and keeps the dots faint. No media query — the stored
+     setting decides, not the OS. */
+  body[data-anim="off"] .fx { animation: none !important; }
+  body[data-anim="off"][data-theme="sakura"] .fx,
+  body[data-anim="off"][data-theme="matsuri"] .fx,
+  body[data-anim="off"][data-theme="momiji"] .fx,
+  body[data-anim="off"][data-theme="hatsumode"] .fx { opacity: .25; }
 
   .wrap { position: relative; z-index: 1; }
 
@@ -350,7 +351,7 @@
         </svg>
       </span>
       <h1>Better Re:ANIME</h1>
-      <span class="ver">v1.1.0</span>
+      <span class="ver">v1.2.0</span>
     </div>
 
     <nav class="tabs" role="tablist">
@@ -398,6 +399,14 @@
 
     <section id="tab-themes" role="tabpanel" aria-labelledby="tab-btn-themes" hidden>
       <p class="sub">Skins reanime.cz and this extension. The site's own look stays untouched on <b>Site default</b>.</p>
+      <section class="panel">
+        <div class="p-lbl">Animations</div>
+        <div class="seg" id="anim">
+          <button type="button" data-v="on">On</button>
+          <button type="button" data-v="off">Off</button>
+        </div>
+        <p class="theme-note" id="anim-note" style="margin: 0 11px 8px;">Particles, hover eases and the site's seasonal effects. Off freezes the skins; it does not follow the system setting.</p>
+      </section>
       <div id="themes"></div>
       <p class="theme-note" style="margin: 2px 12px 10px;">Applied to the site header, cards and player chrome, and to the random card, header buttons and this panel. Pick <b>Site default</b> to hand the look back to the site.</p>
       <div class="foot">

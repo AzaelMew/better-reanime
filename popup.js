@@ -63,6 +63,7 @@ const store = {
 
 let state = { ...DEFAULTS };
 let theme = 'default';
+let anim = 'on';
 
 /* -------------------------------------------------------------------- tabs */
 
@@ -151,8 +152,8 @@ function themeCard(id) {
   return btn;
 }
 
-/* Two lists, in registry order: official (the site's own skins) then
- * unofficial (written here). */
+/* Two lists, in registry order: official (the site's own skins, Halloween among
+ * them) then unofficial (written here). */
 function renderThemes() {
   const box = document.getElementById('themes');
   if (!box || !BRA) return;
@@ -225,6 +226,26 @@ async function setTheme(id) {
   if (BRA) await BRA.set(id);
 }
 
+/* -------------------------------------------------------------- animations */
+
+/* A plain switch, defaulting to on. Nothing here consults
+ * prefers-reduced-motion: that flag follows Windows' "Animation effects"
+ * setting, and having it off used to freeze every skin while the popup still
+ * said "Follow system" — the same stored choice now means the same thing on
+ * every machine. */
+function paintAnim() {
+  document.body.dataset.anim = anim;
+  document.querySelectorAll('#anim button').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.v === anim));
+  });
+}
+
+async function setAnim(value) {
+  anim = BRA ? BRA.normalizeAnim(value) : value;
+  paintAnim();
+  if (BRA) await BRA.setAnim(anim);
+}
+
 /* ------------------------------------------------------------------ status */
 
 let statusTimer = null;
@@ -274,6 +295,10 @@ function wire() {
     });
   });
 
+  document.querySelectorAll('#anim button').forEach((btn) => {
+    btn.addEventListener('click', () => setAnim(btn.dataset.v));
+  });
+
   document.getElementById('reset').addEventListener('click', async () => {
     state = { ...DEFAULTS };
     await store.set({ settings: { ...state } });
@@ -301,5 +326,9 @@ function wire() {
   paintTheme(stored);
   renderThemes();
 
+  try { anim = BRA ? await BRA.getAnim() : 'on'; } catch {}
+  paintAnim();
+
   if (BRA) BRA.watch((next) => paintTheme(next));
+  if (BRA) BRA.watchAnim((next) => { anim = next; paintAnim(); });
 })().catch(() => {});

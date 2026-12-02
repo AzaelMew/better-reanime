@@ -5,7 +5,7 @@
 **A random anime picker and ten selectable skins for [reanime.cz](https://reanime.cz).**
 
 ![Manifest V3](https://img.shields.io/badge/manifest-v3-4c1?style=flat-square)
-![Version](https://img.shields.io/badge/version-1.1.0-4c1?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.2.0-4c1?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
 
 <img src="screenshots/preview-themes.jpg" alt="Nine skins: Christmas, Halloween, Sakura, Summer Matsuri, Momiji, Hatsumode, Neon District, Ink &amp; Halftone, Pastoral Dusk" width="100%">
@@ -31,7 +31,9 @@ A dice button in the Re:ANIME header that rolls a random title from the site's c
 
 The site is skinned by swapping `<html>` state, so the whole page — header, posters, buttons,
 badges, spinners, scrollbars — changes together. The extension's own popup and random card follow
-the same palette.
+the same palette. The watch player is skinned too: the cross-origin flixcloud ArtPlayer frame gets
+the current skin's controls, menus, progress bar and skip-intro/outro ranges; official skins leave
+the provider player native.
 
 | Theme | Group | What it changes |
 | --- | --- | --- |
@@ -47,7 +49,8 @@ the same palette.
 | **Pastoral Dusk** | Unofficial | Sage and cream, slow clouds, rounded cards, a soot sprite in the poster corner. |
 
 The popup keeps them in two lists: skins **reanime.cz ships itself**, and the ones this extension
-writes. Halloween sits in the unofficial list on purpose — the site has never shipped one.
+writes. Halloween is listed with the official set; the skin itself is this repository's own artwork
+(see [THIRD-PARTY.md](THIRD-PARTY.md)).
 
 <table>
 <tr>
@@ -92,6 +95,9 @@ manifest.json
 lib/theme.js            theme registry: groups, labels, colour tokens
 themes/apply.js         applies the selected theme, keeps it applied across SPA navigation
 themes/fx.css           shared particle engine (tiling fall / rise / drift)
+themes/logo.css         shared header-logo chrome: hover layer, crossfade, lift
+themes/player.css       cross-origin flixcloud ArtPlayer skin
+themes/player.js        carries the stored theme into the player iframe
 themes/<id>.css         one self-contained skin per theme
 themes/img/             sprites and motifs (snow, frost, bats, petals, blossoms, maple,
                         hanabi, koban, manga burst, clouds, soot, vine, logos)
@@ -106,7 +112,19 @@ so they cannot disagree about what "Sakura" means.
 
 **One CSS file per theme.** Each skin overrides the site's `--primary` / `--background` / `--card`
 custom properties on `html[data-bra-theme="<id>"]`, then decorates the surfaces the site actually
-exposes: `.header-cta`, poster cards, badges, progress ticks, the loader spinner, the scrollbar.
+exposes: `.header-cta`, poster cards (frame, score and sub/dub badges, watchlist button, title/meta),
+their hover play plate, progress ticks, the loader spinner, the scrollbar, the Continue Watching
+row — its card frame, play plate, time pills, remove button and progress rail — the Add to List
+face a card flips to on `+` (blurred cover, header/close button and six status rows), the Top
+Trending rail (HUD panel and Day/Week/Month tabs, ranked rows, score/format and sub/dub pills, plus
+its hover play plate), the schedule panel (day switcher, timeline rows and current-time marker),
+Top Posts (post cards, tags, stats and author footers), the header search trigger plus its
+search window (quick-access chips, tabs, input, trending/results rows, ranks and covers), and the
+left navigation rail with its active marker, tooltips and the hero/row carousel arrows.
+
+The same play plate and scrim rules are aliased onto the AnimeCard overlay (`a.group … >
+[class*="bg-black/60"]`), so Latest Episodes, New on Site, Upcoming, search and list cards reuse the
+Continue Watching design rather than carrying a second copy of it.
 
 **One particle engine.** `themes/fx.css` supplies the fixed host, three pre-rotated depth planes
 and a seamless tiling animation. A theme only declares layers:
@@ -126,12 +144,34 @@ one-shot class toggle would be forgotten on the second click. The applier watche
 attributes, caches the choice in `localStorage` for a flash-free first paint, and re-asserts the
 header logo once a second (the header is rebuilt on client-side navigation).
 
+**The logo belongs to the theme.** Its art is fixed — lime accents, white letterforms — so the
+skins recolour it rather than ship eight copies. `apply.js` masks the accent by its missing blue
+channel (`1.038 − 1.08 × blue`), paints those pixels in the theme's colour on a canvas and swaps the
+result in once per theme, cached. A skin only names colours:
+
+```css
+html[data-bra-theme="manga"]:root {
+  --bra-logo-ink: #d2d2d2;        /* at rest  */
+  --bra-logo-ink-hot: #e02b2b;    /* hovered  */
+  --bra-logo-glow: transparent;   /* bloom around the wordmark */
+  --bra-logo-glow-hot: transparent;
+}
+```
+
+Hover is a second, pre-coloured copy of the same image fading in (`themes/logo.css`) — it copies the
+original `<img>`'s class list, so the site's own hover zoom moves both on the same frames. Nothing
+filters the artwork: a `filter: url(#…)` rasterises the subtree and resamples it, which softened the
+accent and made that zoom step. Themes can dress the hover further: Ink & Halftone adds a hard
+misprint offset, Neon District splits the wordmark into cyan and magenta under its glitch.
+
 ### Adding a theme
 
 1. Add an entry to `THEMES` in `lib/theme.js` — `id`, `group`, `label`, `note`, and the eleven
    tokens (`acc`, `accAlt`, `accInk`, `accSoft`, `bg`, `panel`, `row`, `rowHi`, `glowA`, `glowB`,
    `swatch`).
-2. Add `themes/<id>.css` — palette override, primary chrome, poster corners, loader, scrollbar.
+2. Add `themes/<id>.css` — palette override, primary chrome, poster corners, loader, scrollbar, and
+   the logo's two colours. Add the id to `LOGO_TINT` in `themes/apply.js` so the filters and the
+   hover layer are injected.
 3. If it needs particles, add one markup string to the `FX` map in `themes/apply.js`.
 4. Add motifs to `themes/img/` if the corners need new art (SVG, so it stays crisp at any size).
 5. Reload the extension and check it in the harness.
@@ -151,7 +191,8 @@ python -m http.server 8790 --bind 127.0.0.1
 ```
 
 Swap `?theme=` for any id: `default`, `xmas`, `halloween`, `sakura`, `matsuri`, `momiji`,
-`hatsumode`, `cyberpunk`, `manga`, `ghibli`. Every screenshot in this README was taken that way.
+`hatsumode`, `cyberpunk`, `manga`, `ghibli`. Add `&flip=1` to open the Add to List back face on
+every card. Every screenshot in this README was taken that way.
 
 ---
 
@@ -162,8 +203,14 @@ Swap `?theme=` for any id: `default`, `xmas`, `halloween`, `sakura`, `matsuri`, 
 - **Unofficial themes are original work.** The Christmas skin and the site's logo files are the
   site's own assets, bundled so they keep working if the site retires them — see
   [THIRD-PARTY.md](THIRD-PARTY.md) for provenance.
-- **`prefers-reduced-motion` is respected**: the falling/rising layers stop, static overlays stay.
-- Only matches `reanime.cz` (and localhost for the harness), so nothing leaks onto other pages.
+- **Animations are a switch, not a system query**: the Themes tab has **Animations → On / Off**
+  (default On). On runs the particle layers, the hover eases and the site's seasonal effects even if
+  Windows' *Animation effects* setting is off — that switch drives `prefers-reduced-motion`, and
+  having it off used to freeze every skin with no way to tell why. Off freezes the layers where they
+  stand and hides the Christmas snow; the logo accent then changes in one step instead of easing.
+- Matches `reanime.cz` and the provider's player frames on `flixcloud.cc` (plus localhost for the
+  harness). The player rule exists only so the watch iframe can wear the skin it was given; it reads
+  the same stored theme and nothing else.
 
 ## Credits
 

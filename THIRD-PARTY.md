@@ -7,7 +7,9 @@ or belong to reanime.cz; they are bundled for compatibility, not relicensed.
 
 The random picker (header buttons, roll logic, preview card, history panel) is adapted from
 [**Cyhirae/ReAnimeRandom**](https://github.com/Cyhirae/ReAnimeRandom), MIT licence — the same
-author as this repository. Its extension icons (`icons/icon*.png`) are reused unmodified.
+author as this repository. The extension icons were redrawn for this build: the lime-on-black
+chamfered tile is carried over, the die is replaced by an angular "R". The editable master is
+`icons/source/r-mark.photon` with its 1024 px render beside it.
 
 Changes since that build: the whole UI is themed through `--bra-*` custom properties driven by the
 theme setting, the card follows the site's palette per theme, a dead cover URL removes the image
@@ -29,7 +31,8 @@ None of the above is MIT-licensed by this repository; it remains reanime.cz's.
 
 ## Everything else is original
 
-**Halloween.** The site's Halloween look was live for roughly three weeks one October (archive.org
+**Halloween.** Listed with the site's skins in the picker, but the CSS is this repository's own. The
+site's Halloween look was live for roughly three weeks one October (archive.org
 captures bracket it: 15 October predates the theme system entirely, 12 November has no Halloween CSS
 left, nothing in between), so there was nothing to copy. `themes/halloween.css` is an original skin
 built to match the architecture of the site's seasonal skins: palette override on `<html>`,
@@ -41,8 +44,10 @@ original; reanime.cz has never shipped any of them. Every motif is drawn here as
 soot sprite, the vine sprig — and driven from CSS. No third-party artwork, icon font or library is
 involved. The particle engine in `themes/fx.css` is original too.
 
-Their header logo is not a separate asset: each of these themes tints the site's own lime logo with
-a CSS `filter` (hue shift plus saturation), leaving the white letterforms white.
+Their header logo is not a separate asset: each of these themes repaints the site's own lime logo —
+an accent mask by its missing blue channel, filled with the theme's colour on a canvas — so the
+letterforms stay exactly as the site drew them and the accent takes the theme's colour (a second
+colour on hover). The painting code is original; the artwork is the site's.
 
 ## Fonts
 

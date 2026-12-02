@@ -4,6 +4,190 @@ All notable changes to this project. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+## [1.2.0] — 2026-12-02
+
+### Added
+
+- **The watch player follows each unofficial skin.** The cross-origin flixcloud ArtPlayer frame now
+  receives the selected skin's palette: panel and control pills, settings and quality menus, volume
+  slider, progress track and thumb, skip-intro/outro buttons, subtitle toast and loading/error
+  states. The progress bar's intro/outro ranges use the skin's secondary accent so skip segments
+  stay visible. Official skins leave the provider's native player chrome untouched.
+
+### Fixed
+
+- **Removed the FX-filter banding over paused video.** The rounded themes apply full-viewport CSS
+  filters to their particle/cloud planes (Sakura’s near petal layer uses `saturate(1.12)`); over a
+  paused, hardware-decoded player those filters tiled as three horizontal bands. Filters are now
+  disabled on the theme FX only while a watch iframe is present. The particle/cloud art still
+  renders; Neon District, Ink & Halftone and the official themes are untouched.
+- **Chaptered timelines keep their intro/outro ranges without the tile breakdown.** The provider's
+  chapter plugin used to split the bar into gray/yellow chapter tiles and restart the played
+  gradient in each one. The bar now uses the ordinary continuous played fill, while Intro and
+  Credits/Outro chapters remain as soft accent-tinted ranges with thin accent edges. The separate
+  Skip Intro/Outro buttons are unchanged.
+- **Decorative skip ranges no longer break the timeline.** Intro/outro ranges used to repeat the
+  bright played-gradient once per segment, with the provider's amber outro still winning at the
+  end. Every skip range is now one quiet, opaque accent mix with a thin accent outline, so the
+  plain timeline and the intro/outro timeline share the same visual language.
+- **The player progress bar keeps its full width.** The height override had accidentally used
+  `flex-basis: 7px`, which shrank the timeline to a 7px sliver; it now stays full-width at 7px tall.
+- **The player's play control and timeline are now skinned, not inherited from the provider.** The
+  large central play/pause disc fills with the skin accent and uses its ink colour for the glyph;
+  the transport play icon follows the accent too. The timeline is thicker, with a skin-coloured
+  gradient, inset ring and glow, and the played fill runs from the accent to the secondary accent.
+  Intro/outro ranges are painted with that same secondary accent and are no longer left as the
+  provider's white strip.
+- **Round episode tiles no longer show corner brackets.** In Sakura, Summer Matsuri, Momiji,
+  Hatsumode and Pastoral Dusk the two tiny `⌜`/`⌟` decoration divs are hidden on every episode
+  grid tile, so the round buttons read cleanly. Neon District and Ink & Halftone keep the site's
+  native grid decoration.
+- **Episode-number grids now follow each skin's shape.** Sakura, Summer Matsuri, Momiji, Hatsumode
+  and Pastoral Dusk draw every episode-grid tile as a round button, active or not. Neon District and
+  Ink & Halftone keep the site's native grid shape and state and only recolour filler episodes to
+  their accent instead of amber.
+- **The rated-anime chip is readable again.** After rating, the `YOUR RATING · x/10` badge keeps the
+  skin's primary fill but uses its primary-foreground text in Sakura, Summer Matsuri, Momiji,
+  Hatsumode, Neon District and Pastoral Dusk; Ink & Halftone keeps its red-on-paper stamp.
+- **Anime detail tabs now fill the selected segment.** In every unofficial skin the active
+  Overview/Cast/Related/Recommendations tab paints its complete tab area, with only the outer top
+  corner rounded to follow the card; the capsule/oval treatment and the old thick active underline
+  are gone.
+- **The slanted Watch Now button still leans on hover, but its label no longer leans with it** — in
+  Ink & Halftone, Neon District, Pastoral Dusk and Sakura. The site builds that CTA as a slanted box
+  (`-skew-x-12`) with a counter-skewed label; those four skins move the button with `transform`, which
+  slides the box's skew off — that lean is the skin's hover motion, so it stays on the button. The
+  label now cancels its counter-skew over the same beat, so the arrow and text stay level while the
+  button tilts and grows. `scale` also joined each transition list: the site grows these buttons with
+  the `scale` property, which the skins' own `transition` had dropped, so hover snapped to size in a
+  single frame instead of easing.
+- **Animations are now a plain switch, and they no longer obey the system.** The old **Particle
+  effects → Follow system** option mapped to `prefers-reduced-motion`, which browsers take from
+  Windows' *Animation effects* setting — so a machine with that off froze every particle layer *and*
+  every hover ease, while the popup reported a preference the user had never touched. The control is
+  now **Animations → On / Off**, saved under `animations`, default **On**, written to
+  `data-bra-anim="on|off"` on `<html>`. Every motion rule in the skins, in `themes/logo.css` and in
+  the popup's own ambience keys off that attribute; nothing asks the media query any more. On:
+  animations run and the logo accent eases over 320 ms even where the OS asks for reduced motion
+  (forced back with `!important`). Off: the particle layers freeze in place, the Christmas snow and
+  the Halloween bats hide, the Neon District glitch and shake stop, and the logo colour snaps.
+- **Theme particles no longer vanish on machines with animations switched off.** The reduced-motion
+  guards used to `display: none` every falling layer, so a Windows install with *Animation effects*
+  off (which is what browsers read for `prefers-reduced-motion`) looked like every skin was broken.
+  Frozen layers now stay on screen as static decoration.
+
+### Changed
+
+- **Watch toolbar toggles now show an on state.** Auto Play, Auto Next, Auto Skip Intro & Outro,
+  Theater Mode and Add to Watchlist fill with the skin accent and use its contrast colour while
+  enabled, instead of looking identical to the inactive action buttons. The state reads from the
+  site's existing `text-primary` flag, so no extra storage or behaviour is added.
+- **Watch pages now match the unofficial skins, with the player left alone.** `/watch/<slug>` themes
+  the breadcrumb, report banner, watching/action toolbar, server selector, About Anime card,
+  rating panel, comments, episode rail and Related/Recommendations cards. The iframe player and its
+  overlay controls are deliberately untouched for the later player pass.
+- **Anime detail pages now match the unofficial skins.** `/anime/<slug>` gets the skin's hero
+  tint, framed poster, facts rail, detail shell and tabs, overview headings, alt-title/studio/tag
+  chips, stat cards, cast rows, discussion cards, themed active-state related rail and carousel
+  controls. The global header, footer and chat bar keep their own styling; official skins are
+  untouched.
+- **The account and notification dropdowns now match the unofficial skins.** The avatar menu and
+  the bell tray get each skin's panel gradient, border, corner radius and shadow, plus a themed
+  profile card, menu rows, sign-out state, tab strip, mark-all-read bar, notification rows, unread
+  dot/tint, badges, cover borders and scrollbar. The site's layout and menu behaviour are
+  unchanged; official skins are untouched.
+- **Top Trending now wears every unofficial skin.** The home rail's HUD panel, Day/Week/Month
+  tabs, oversized rank numerals, title/meta line and sub/dub pills are repainted in each palette:
+  Sakura's plum/pink glass, Matsuri's indigo and lantern gold, Momiji's rust and amber, Hatsumode's
+  lacquer red and gold, Neon District's cyan/magenta terminal, Ink & Halftone's paper rows and red
+  stamp, and Pastoral Dusk's sage/cream. Hovering a row recolours its left rail and rank through the
+  row's own `--hover-color`; Neon District flips that to magenta. The panel sits above the particle
+  layer (`z-index: 46`), so petals, leaves and soot stay behind the rail. Official skins are
+  untouched.
+- **Top Trending's hover play control now wears the same plate as the cards.** The site's 40px
+  right-side play circle is aliased onto each skin's existing card/Continue Watching plate rules:
+  Sakura's blossom disc, Matsuri's lantern, Momiji's maple halo, Hatsumode's square seal, Neon
+  District's clipped neon square, Ink & Halftone's red stamp and Pastoral Dusk's cream disc. The
+  plate keeps the rail's 40px slot (and its opacity/translate fade) instead of the cards' 48px, so
+  the row layout stays intact. Official skins are untouched.
+- **The schedule panel and Top Posts now match.** The schedule's day switcher, date badges,
+  navigation arrows, timeline rows, format pills and current-time diamond, plus Top Posts' card
+  surfaces, tags, vote/comment stats, author footers and "Read →" links, are repainted in the same
+  palette as Top Trending. Hovering a schedule row or post card uses the theme accent (Neon District
+  flips to magenta). Both panels sit above the particle layer (`z-index: 46`). Official skins are
+  untouched.
+- **Search is themed end to end.** The header search trigger and its dialog now follow each skin:
+  the tinted backdrop, hatched/arc/ruler decorations, quick-access keycaps, Anime/Users tabs and
+  segmented indicator, input text/placeholder, Trending now label, ranked rows, result rows and
+  cover frames. Official skins are untouched.
+- **The navigation rail and carousel arrows now match.** The fixed left rail gets a tinted,
+  blurred panel with a themed border, active pill and 3px marker tick, accented icon, hover state,
+  themed tooltip and More submenu. The rail is content-sized now: its `1fr / auto / 1fr` grid rows
+  became `auto / auto / auto`, with 8px top/bottom padding, so the icons no longer float in empty
+  space. It starts 40px below the header and ends after the footer, growing when **More** opens;
+  that expansion eases over 320ms while animations are on and snaps when they are off. The
+  active pill/tick moved onto the active item, because the site's translated marker was measured
+  for the old centred rail. The hero slider arrows at the top-right and the round previous/next
+  arrows on each row use the same palette, with opaque hover fills so the hero art cannot wash out
+  the controls. Official skins are untouched.
+- **The Add to List face a card flips to is themed too.** Clicking `+` flips an AnimeCard to a
+  back face with a blurred cover, an `ADD TO LIST` header, a close button and six status rows
+  (Watching, Rewatching, Planning, Completed, Paused, Dropped). Every unofficial skin now tints
+  the blurred backdrop, header, close button, row hover, selected row, status icons and the left
+  selection bar: Sakura's plum/pink glass, Matsuri's night-indigo paper, Momiji's rust/amber,
+  Hatsumode's lacquer-and-gold seal button, Neon District's clipped telemetry panels, Ink &
+  Halftone's printed paper selected row and Pastoral Dusk's sage/cream. The open card is lifted
+  above the ambient particle layer (z 45), so the menu stays clear while petals, leaves and soot
+  keep moving across the rest of the site. Front hover art that overlapped the rows is suppressed:
+  the flipped wrapper hides the front face, and the poster corner art now excludes the Add to List
+  face itself (it shares the `overflow-hidden` class), so blossoms and leaves cannot land on the
+  menu. Neon District and Hatsumode keep their corner brackets because they sit clear of the menu,
+  and the close button gets a larger invisible hit area. Official skins are untouched.
+- **Every anime card now wears its skin.** The poster cards in Latest Episodes, New on Site,
+  Upcoming, search and list pages theme their score badge, sub/dub badge, watchlist button,
+  title/meta and hover scrim, and their 48px white play disc is replaced with the same per-skin
+  plate as Continue Watching: Sakura's blossom, Matsuri's lantern, Momiji's maple halo, Hatsumode's
+  square seal, Neon District's clipped neon square, Ink & Halftone's print stamp and Pastoral
+  Dusk's cream disc. The card badges sit above the poster art (and Ink & Halftone's full-card
+  halftone was moved below the UI) so they stay crisp while the play overlay is open. Official
+  skins are untouched.
+- **Continue Watching now belongs to the unofficial skins.** Sakura, Summer Matsuri, Momiji,
+  Hatsumode, Neon District, Ink & Halftone and Pastoral Dusk repaint the whole row using the site's
+  own `group/cw` markup: the section heading and its "View all" link, the 16:9 card frame, the
+  4px progress rail (themed track, gradient fill and a leading glow), the two time pills, the
+  hover-only remove button, and the white circle play plate — each skin gets its own treatment
+  (blossom plate with petal halo, paper lantern with cord and tassel, maple-halo amber plate,
+  lacquer-and-gold seal, clipped neon square with magenta offset, square print stamp, cream disc
+  with sage ring). The same card CSS also reaches the dedicated `/continue-watching` page, whose
+  hero heading and subtitle are themed. Official skins (Site default, Christmas, Halloween) are
+  untouched.
+- **The header logo is now the theme's logo.** The wordmark is one image — lime accents, white
+  letterforms — and the skins used to approximate their colour on it with `hue-rotate()`. That wheel
+  simply never reaches red from lime (it runs off into cyan one way and magenta the other), so Ink &
+  Halftone was stuck at greyscale and the warm skins settled for a muddy shift. The skins now repaint
+  the artwork itself: `apply.js` masks the accent (`1.038 − 1.08 × blue` — lime has no blue, white is
+  all blue), paints those pixels in the theme's colour on a canvas and swaps the result in, once per
+  theme and cached. Each skin names two colours, `--bra-logo-ink` at rest and `--bra-logo-ink-hot` on
+  hover, plus a bloom colour for each. Ink & Halftone: grey at rest, and hovering brings the stamp
+  red up through a hard misprint offset. Neon District keeps its glitch on the link and now splits
+  the wordmark into cyan *and* magenta, with the accent crossing to the pink. Halloween's bundled
+  artwork takes an ember bloom instead of a repaint, the stock Christmas skin an ice one.
+- **Logo hover is smooth now.** The first version recoloured through an SVG `filter: url(#…)`, which
+  Chrome renders into a raster and then resamples: the accent lost about 16% of its edge contrast and
+  the site's own hover zoom stepped, because it was scaling that buffer. Repainting the pixels
+  instead leaves nothing to filter — the only things that move are the opacity of a pre-coloured copy
+  fading over the real image and the bloom's colour, and the copy carries the same class list as the
+  image so it zooms on exactly the same frames.
+- New extension icon: the die is replaced by an angular, forward-leaning **R** in the same lime on
+  the same chamfered black tile. Redrawn in Photon; `icons/source/r-mark.photon` is the editable
+  master and `icons/source/icon-master-1024.png` its 1024 px render, from which `icon16/32/48/128`
+  are exported.
+- Halloween moved from the popup's **Unofficial** list to **Official reanime.cz**, so the picker's
+  first list is the one that matters in September–October. The skin is unchanged and still this
+  repository's own artwork; THIRD-PARTY.md keeps the provenance.
+
 ## [1.1.0] — 2026-12-01
 
 Seven new skins, a theme list split into official/unofficial, and a shared particle engine.

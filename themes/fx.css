@@ -1,7 +1,7 @@
 /* ============================================================================
    Better Re:ANIME — shared FX engine
    Imported by every theme that has a particle layer. Keeps one copy of the
-   hard parts (fixed host, depth tilts, seamless tiling, reduced motion) so a
+   hard parts (fixed host, depth tilts, seamless tiling, the animations switch) so a
    theme file only declares its layers:
 
      <div class="brafx-tilt brafx-a"><div class="brafx-sway">
@@ -94,14 +94,12 @@
   contain: paint;
 }
 
-/* Falling snow/petals frozen mid-air look like bugs; static overlays are fine
-   to keep. */
-@media (prefers-reduced-motion: reduce) {
-  .brafx-fall, .brafx-drift, .brafx-sway { animation: none !important; }
-  .brafx-sk .brafx-tilt,
-  .brafx-mj .brafx-tilt,
-  .brafx-ma .brafx-tilt,
-  .brafx-hs .brafx-tilt,
-  .brafx-gb .brafx-tilt { display: none; }
-  .brafx-cy .cy-sweep { display: none; }
-}
+/* Animations off: freeze the layers instead of deleting them, so a skin still
+   reads as itself — frozen petals and leaves look like decoration, an empty
+   page looks broken. This is the extension's own switch (data-bra-anim), not
+   the OS: prefers-reduced-motion is never consulted, so what you pick in the
+   popup is what every machine shows. */
+html[data-bra-anim="off"] .brafx-fall,
+html[data-bra-anim="off"] .brafx-drift,
+html[data-bra-anim="off"] .brafx-sway { animation: none !important; }
+html[data-bra-anim="off"] .brafx-cy .cy-sweep { display: none; }

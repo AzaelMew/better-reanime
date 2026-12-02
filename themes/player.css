@@ -1,0 +1,529 @@
+/* Better Re:ANIME — cross-origin player skin
+ *
+ * The provider iframe is ArtPlayer inside flixcloud.cc. themes/player.js sets
+ * data-bra-player + data-bra-theme on that frame's <html> and copies the
+ * selected skin's --bra-* tokens onto it, so one stylesheet covers every
+ * unofficial skin while official skins keep the provider's native chrome.
+ *
+ * The progress bar's .art-progress-highlight spans are the intro/outro skip
+ * ranges. They are painted with the theme's secondary accent so they stay
+ * visible against both the loaded and played tracks.
+ */
+html[data-bra-player] {
+  --pl-accent: var(--bra-acc);
+  --pl-accent-alt: var(--bra-acc-alt);
+  --pl-ink: var(--bra-acc-ink);
+  --pl-soft: var(--bra-acc-soft);
+  --pl-bg: var(--bra-bg);
+  --pl-panel: var(--bra-panel);
+  --pl-panel-2: var(--bra-row-hi);
+  --pl-text: #fff;
+  --pl-muted: color-mix(in srgb, #fff 78%, transparent);
+  --pl-border: color-mix(in srgb, var(--pl-accent) 30%, transparent);
+  --pl-track: color-mix(in srgb, var(--pl-panel) 70%, var(--pl-accent) 30%);
+  --pl-highlight: color-mix(in srgb, var(--pl-panel) 48%, var(--pl-accent) 52%);
+  --pl-range: color-mix(in srgb, var(--pl-accent) 24%, transparent);
+  --pl-radius: 14px;
+  --pl-control-radius: 999px;
+  background: var(--pl-bg);
+}
+
+html[data-bra-theme="cyberpunk"] {
+  --pl-radius: 4px;
+  --pl-control-radius: 4px;
+}
+
+html[data-bra-theme="manga"] {
+  --pl-radius: 2px;
+  --pl-control-radius: 2px;
+}
+
+html[data-bra-player],
+html[data-bra-player] body {
+  background: var(--pl-bg);
+}
+
+html[data-bra-player] .art-video-player {
+  --art-theme: var(--pl-accent) !important;
+  --art-widget-background: var(--pl-panel);
+  --art-tip-background: var(--pl-panel);
+  --art-border-radius: var(--pl-radius);
+  --player-primary-color: var(--pl-accent);
+  --art-progress-height: 8px;
+  --art-highlight-color: var(--pl-highlight) !important;
+  color: var(--pl-text);
+  background: #000;
+  border-radius: var(--pl-radius);
+  overflow: hidden;
+  font-family: inherit;
+}
+
+html[data-bra-player] .art-video {
+  background: #000;
+}
+
+html[data-bra-player] .art-bottom {
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--pl-bg) 92%, transparent) 0%,
+    color-mix(in srgb, var(--pl-bg) 74%, transparent) 42%,
+    transparent 100%
+  );
+}
+
+html[data-bra-player] .art-controls-left,
+html[data-bra-player] .art-controls-right {
+  background: color-mix(in srgb, var(--pl-panel) 88%, var(--pl-accent) 12%);
+  border: 1px solid var(--pl-border);
+  border-radius: var(--pl-control-radius);
+  box-shadow: 0 6px 20px color-mix(in srgb, #000 45%, transparent);
+}
+
+html[data-bra-player] .art-control {
+  color: var(--pl-muted);
+}
+
+html[data-bra-player] .art-control:not(.art-control-time):not(.art-control-progress):hover,
+html[data-bra-player] .art-control:not(.art-control-time):not(.art-control-progress):focus-visible {
+  color: var(--pl-accent);
+  background: var(--pl-soft);
+}
+
+html[data-bra-player] .art-control .art-icon {
+  color: currentColor;
+}
+
+html[data-bra-player] .art-control-time {
+  color: var(--pl-text);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-bra-player] .art-control-playAndPause,
+html[data-bra-player] .art-control-playAndPauseCenter {
+  color: var(--pl-accent) !important;
+}
+
+html[data-bra-player] .art-state {
+  color: var(--pl-ink) !important;
+  background-color: var(--pl-accent) !important;
+  background-image: none !important;
+  border: 1px solid color-mix(in srgb, var(--pl-accent-alt) 65%, transparent) !important;
+  border-color: color-mix(in srgb, var(--pl-accent-alt) 65%, transparent) !important;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--pl-border),
+              0 8px 28px color-mix(in srgb, #000 50%, transparent),
+              0 0 26px var(--pl-soft) !important;
+}
+
+html[data-bra-player] .art-state .art-icon-state,
+html[data-bra-player] .art-state .art-icon-error {
+  color: var(--pl-ink) !important;
+}
+
+html[data-bra-player] .art-control-progress-inner {
+  background-color: var(--pl-track) !important;
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--pl-panel) 76%, var(--pl-accent) 24%) 0%,
+    color-mix(in srgb, var(--pl-panel) 58%, var(--pl-accent) 42%) 100%
+  ) !important;
+  border-radius: var(--pl-control-radius) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pl-accent) 22%, transparent),
+              0 0 10px color-mix(in srgb, var(--pl-accent) 18%, transparent);
+}
+
+html[data-bra-player] .art-progress-hover {
+  background: var(--pl-soft);
+  border-radius: var(--pl-control-radius);
+}
+
+html[data-bra-player] .art-progress-loaded {
+  background: color-mix(in srgb, var(--pl-accent) 38%, transparent);
+  border-radius: var(--pl-control-radius);
+}
+
+html[data-bra-player] .art-progress-played {
+  background-color: var(--pl-accent) !important;
+  background-image: linear-gradient(90deg, var(--pl-accent) 0%, var(--pl-accent-alt) 100%) !important;
+  border-radius: var(--pl-control-radius);
+  box-shadow: 0 0 10px var(--pl-accent);
+}
+
+html[data-bra-player] .art-progress-highlight {
+  overflow: hidden;
+  border-radius: var(--pl-control-radius);
+}
+
+html[data-bra-player] .art-progress-highlight span {
+  background-color: var(--pl-highlight) !important;
+  border-radius: var(--pl-control-radius);
+  opacity: 0.64;
+  box-shadow: 0 0 10px var(--pl-soft);
+}
+
+html[data-bra-player] .art-progress-indicator {
+  background-color: var(--pl-accent) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--pl-bg) 80%, transparent),
+              0 0 10px var(--pl-accent);
+}
+
+/* the provider's own progress selectors are four classes deep and use an
+ * important background; match the depth so the track is not left white */
+html[data-bra-player] .art-bottom .art-progress .art-control-progress .art-control-progress-inner {
+  height: 7px !important;
+  min-height: 7px !important;
+  width: 100% !important;
+  flex: 0 0 auto !important;
+  background-color: var(--pl-track) !important;
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--pl-panel) 76%, var(--pl-accent) 24%) 0%,
+    color-mix(in srgb, var(--pl-panel) 58%, var(--pl-accent) 42%) 100%
+  ) !important;
+  border-radius: var(--pl-control-radius) !important;
+}
+
+html[data-bra-player] .art-bottom .art-progress .art-control-progress .art-control-progress-inner .art-progress-hover {
+  background-color: var(--pl-soft) !important;
+  border-radius: var(--pl-control-radius);
+}
+
+html[data-bra-player] .art-bottom .art-progress .art-control-progress .art-control-progress-inner .art-progress-loaded {
+  background-color: color-mix(in srgb, var(--pl-accent) 38%, transparent) !important;
+  border-radius: var(--pl-control-radius);
+}
+
+html[data-bra-player] .art-bottom .art-progress .art-control-progress .art-control-progress-inner .art-progress-played {
+  background-color: var(--pl-accent) !important;
+  background-image: linear-gradient(90deg, var(--pl-accent) 0%, var(--pl-accent-alt) 100%) !important;
+  border-radius: var(--pl-control-radius);
+  box-shadow: 0 0 10px var(--pl-accent);
+}
+
+html[data-bra-player] .art-bottom .art-progress .art-control-progress .art-control-progress-inner .art-progress-indicator {
+  background-color: var(--pl-accent) !important;
+}
+
+html[data-bra-player] .art-bottom .art-progress .art-control-progress .art-control-progress-inner .art-progress-highlight span {
+  background-color: var(--pl-highlight) !important;
+  background-image: none !important;
+  border: 1px solid color-mix(in srgb, var(--pl-accent) 62%, transparent);
+  border-radius: var(--pl-control-radius);
+  opacity: 1;
+  box-shadow: none;
+}
+
+html[data-bra-player] .art-progress-highlight span {
+  background-color: var(--pl-highlight) !important;
+  background-image: none !important;
+  border: 1px solid color-mix(in srgb, var(--pl-accent) 62%, transparent);
+  border-radius: var(--pl-control-radius);
+  opacity: 1;
+  box-shadow: none;
+}
+
+html[data-bra-player] .art-progress-highlight > *,
+html[data-bra-player] .art-progress-highlight [class*="highlight"] {
+  background-color: var(--pl-highlight) !important;
+  background-image: none !important;
+  border: 1px solid color-mix(in srgb, var(--pl-accent) 62%, transparent);
+  border-radius: var(--pl-control-radius);
+  opacity: 1 !important;
+  box-shadow: none !important;
+}
+
+html[data-bra-player] .art-progress-highlight > *::before,
+html[data-bra-player] .art-progress-highlight > *::after {
+  background-color: var(--pl-highlight) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+html[data-bra-player] .art-progress-highlight[style*="background"] {
+  background-color: var(--pl-highlight) !important;
+  background-image: none !important;
+  border-radius: var(--pl-control-radius);
+}
+
+/* The provider's chapter plugin normally replaces the continuous bar with one
+ * tile per chapter, so the played gradient restarts and the Credits tile is
+ * painted yellow. Keep the chapter ranges as markers, but let the ordinary
+ * progress layers draw the single continuous bar underneath them. */
+html[data-bra-player] .artplayer-plugin-chapter .art-chapters {
+  display: flex !important;
+  gap: 0 !important;
+  transform: none !important;
+  z-index: 25 !important;
+  pointer-events: none !important;
+}
+
+html[data-bra-player] .artplayer-plugin-chapter .art-chapters .art-chapter {
+  pointer-events: none !important;
+}
+
+html[data-bra-player] .artplayer-plugin-chapter .art-chapter .art-chapter-inner {
+  background-color: transparent !important;
+  border-radius: 0 !important;
+}
+
+html[data-bra-player] .artplayer-plugin-chapter .art-chapter .art-chapter-inner > .art-progress-hover,
+html[data-bra-player] .artplayer-plugin-chapter .art-chapter .art-chapter-inner > .art-progress-loaded,
+html[data-bra-player] .artplayer-plugin-chapter .art-chapter .art-chapter-inner > .art-progress-played {
+  display: none !important;
+}
+
+html[data-bra-player] .artplayer-plugin-chapter .art-control-progress-inner > .art-progress-hover,
+html[data-bra-player] .artplayer-plugin-chapter .art-control-progress-inner > .art-progress-loaded,
+html[data-bra-player] .artplayer-plugin-chapter .art-control-progress-inner > .art-progress-played {
+  display: block !important;
+}
+
+html[data-bra-player] .artplayer-plugin-chapter .art-chapter[data-highlight="true"] .art-chapter-inner,
+html[data-bra-player] .artplayer-plugin-chapter .art-chapter[data-title="Intro" i] .art-chapter-inner,
+html[data-bra-player] .artplayer-plugin-chapter .art-chapter[data-title="Opening" i] .art-chapter-inner,
+html[data-bra-player] .artplayer-plugin-chapter .art-chapter[data-title="OP" i] .art-chapter-inner,
+html[data-bra-player] .artplayer-plugin-chapter .art-chapter[data-title="Credits" i] .art-chapter-inner,
+html[data-bra-player] .artplayer-plugin-chapter .art-chapter[data-title="Ending" i] .art-chapter-inner,
+html[data-bra-player] .artplayer-plugin-chapter .art-chapter[data-title="Outro" i] .art-chapter-inner,
+html[data-bra-player] .artplayer-plugin-chapter .art-chapter[data-title="ED" i] .art-chapter-inner,
+html[data-bra-player] .artplayer-plugin-chapter .art-chapter[data-title="Preview" i] .art-chapter-inner {
+  background-color: var(--pl-range) !important;
+  border-left: 1px solid color-mix(in srgb, var(--pl-accent) 58%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--pl-accent) 58%, transparent);
+  border-radius: 3px;
+}
+
+html[data-bra-player] .art-progress-tip {
+  color: var(--pl-text);
+  background: var(--pl-panel);
+  border: 1px solid var(--pl-border);
+  border-radius: calc(var(--pl-radius) - 2px);
+  box-shadow: 0 8px 24px color-mix(in srgb, #000 55%, transparent);
+}
+
+html[data-bra-player] .art-chapter-title {
+  color: var(--pl-accent-alt);
+}
+
+html[data-bra-player] .art-volume-inner {
+  background: transparent !important;
+}
+
+html[data-bra-player] .art-volume-val {
+  color: var(--pl-text) !important;
+}
+
+html[data-bra-player] .art-volume-handle {
+  background: var(--pl-track) !important;
+  border-radius: var(--pl-control-radius) !important;
+}
+
+html[data-bra-player] .art-volume-loaded {
+  background: var(--pl-accent) !important;
+}
+
+html[data-bra-player] .art-volume-indicator {
+  background: var(--pl-accent) !important;
+  box-shadow: 0 0 6px var(--pl-accent);
+}
+
+html[data-bra-player] .art-video-player .art-settings {
+  background-color: color-mix(in srgb, var(--pl-panel) 96%, transparent) !important;
+  background-image: none !important;
+  border-width: 1px !important;
+  border-style: solid !important;
+  border-color: var(--pl-border) !important;
+  border-radius: var(--pl-radius) !important;
+  box-shadow: 0 12px 32px color-mix(in srgb, #000 60%, transparent);
+  scrollbar-color: var(--pl-accent) transparent;
+}
+
+html[data-bra-player] .art-setting-item {
+  color: var(--pl-text);
+}
+
+html[data-bra-player] .art-setting-item:hover {
+  background: var(--pl-soft) !important;
+}
+
+html[data-bra-player] .art-setting-item.art-current {
+  color: var(--pl-accent) !important;
+  background: var(--pl-soft) !important;
+}
+
+html[data-bra-player] .art-setting-item.art-current::before {
+  background: var(--pl-accent) !important;
+}
+
+html[data-bra-player] .art-setting-item-left-icon {
+  color: var(--pl-accent);
+}
+
+html[data-bra-player] .art-setting-item-right-tooltip {
+  color: var(--pl-muted) !important;
+}
+
+html[data-bra-player] .art-setting-item-back {
+  border-bottom-color: var(--pl-border) !important;
+}
+
+html[data-bra-player] .art-setting-range {
+  background: var(--pl-track) !important;
+}
+
+html[data-bra-player] .art-setting-range::-webkit-slider-thumb {
+  background: var(--pl-accent) !important;
+}
+
+html[data-bra-player] .art-selector,
+html[data-bra-player] .art-selector-list {
+  background: var(--pl-panel) !important;
+  border: 1px solid var(--pl-border) !important;
+  border-radius: var(--pl-radius) !important;
+  color: var(--pl-text);
+}
+
+html[data-bra-player] .art-selector-item {
+  color: var(--pl-text) !important;
+}
+
+html[data-bra-player] .art-selector-item:hover {
+  background: var(--pl-soft) !important;
+}
+
+html[data-bra-player] .art-selector-item.art-current {
+  color: var(--pl-accent) !important;
+}
+
+html[data-bra-player] .art-info {
+  background: var(--pl-panel);
+  border: 1px solid var(--pl-border);
+  border-radius: var(--pl-radius);
+  color: var(--pl-text);
+}
+
+html[data-bra-player] .art-info-title {
+  color: var(--pl-accent-alt);
+}
+
+html[data-bra-player] .art-contextmenus {
+  background: var(--pl-panel) !important;
+  border: 1px solid var(--pl-border);
+  border-radius: var(--pl-radius) !important;
+  color: var(--pl-text);
+}
+
+html[data-bra-player] .art-contextmenu {
+  border-bottom-color: var(--pl-border) !important;
+}
+
+html[data-bra-player] .art-contextmenu:hover {
+  background: var(--pl-soft) !important;
+}
+
+html[data-bra-player] .art-contextmenu span:hover,
+html[data-bra-player] .art-contextmenu span.art-current {
+  color: var(--pl-accent) !important;
+}
+
+html[data-bra-player] .art-contextmenu .art-shortcut {
+  color: var(--pl-muted);
+}
+
+html[data-bra-player] .art-notice-inner {
+  color: var(--pl-text);
+  background: var(--pl-panel);
+  border: 1px solid var(--pl-border);
+  border-radius: var(--pl-control-radius);
+  box-shadow: 0 8px 24px color-mix(in srgb, #000 55%, transparent);
+}
+
+html[data-bra-player] .art-loading .art-icon-loading,
+html[data-bra-player] .art-icon-loading {
+  color: var(--pl-accent);
+}
+
+html[data-bra-player] .art-icon-loading > div {
+  color: var(--pl-accent) !important;
+}
+
+html[data-bra-player] .art-icon-error {
+  color: var(--pl-accent);
+}
+
+html[data-bra-player] .art-state,
+html[data-bra-player] .art-icon-state {
+  color: var(--pl-text);
+}
+
+html[data-bra-player] .art-state:hover,
+html[data-bra-player] .art-icon-state:hover {
+  color: var(--pl-accent);
+}
+
+html[data-bra-player] .skip-button,
+html[data-bra-player] .sound-prompt {
+  color: var(--pl-text);
+  background: color-mix(in srgb, var(--pl-panel) 92%, transparent);
+  border: 1px solid var(--pl-border);
+  border-radius: var(--pl-control-radius);
+  box-shadow: 0 8px 24px color-mix(in srgb, #000 45%, transparent);
+}
+
+html[data-bra-player] .skip-button:hover,
+html[data-bra-player] .sound-prompt:hover {
+  color: var(--pl-ink);
+  background: var(--pl-accent);
+  border-color: var(--pl-accent);
+}
+
+html[data-bra-player] .skip-button-text {
+  color: inherit;
+}
+
+html[data-bra-player] .skip-button-progress {
+  background: var(--pl-accent);
+  border-radius: var(--pl-control-radius);
+  opacity: 0.72;
+}
+
+html[data-bra-player] .subtitle-toast {
+  color: var(--pl-text);
+  background: color-mix(in srgb, var(--pl-panel) 94%, transparent);
+  border: 1px solid var(--pl-border);
+  border-radius: var(--pl-control-radius);
+  box-shadow: 0 8px 24px color-mix(in srgb, #000 45%, transparent);
+}
+
+html[data-bra-player] .subtitle-toast-bar {
+  background: var(--pl-track);
+}
+
+html[data-bra-player] .subtitle-toast-bar-fill {
+  background: var(--pl-accent) !important;
+}
+
+html[data-bra-player] .subtitle-toast-spinner {
+  border-color: var(--pl-accent) var(--pl-track) var(--pl-track);
+}
+
+html[data-bra-player] .hint--rounded:after {
+  color: var(--pl-text) !important;
+  background: var(--pl-panel) !important;
+  border: 1px solid var(--pl-border) !important;
+  border-radius: var(--pl-control-radius) !important;
+}
+
+html[data-bra-player] .art-settings::-webkit-scrollbar-thumb,
+html[data-bra-player] .art-settings ::-webkit-scrollbar-thumb {
+  background-color: var(--pl-accent) !important;
+}
+
+html[data-bra-anim="off"] .art-video-player .art-control,
+html[data-bra-anim="off"] .art-video-player .art-icon,
+html[data-bra-anim="off"] .art-video-player .skip-button,
+html[data-bra-anim="off"] .art-video-player .skip-button-progress,
+html[data-bra-anim="off"] .art-video-player .art-progress-indicator,
+html[data-bra-anim="off"] .art-video-player .subtitle-toast-bar-fill {
+  transition: none !important;
+}

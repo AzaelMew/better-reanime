@@ -12,14 +12,25 @@ Small hobby project, low ceremony. Bug reports and theme ideas are welcome.
    ```
 
    It loads `lib/theme.js` and `themes/apply.js` unmodified against a page dressed as the site's
-   browsing grid (header, poster cards, badges, progress ticks, loader). If a change looks right
-   there, it looks right on the site.
+   browsing grid (header, the full AnimeCard with watchlist, score and sub/dub badges plus its
+   hover play plate, progress ticks, loader, and a Continue Watching strip with the site's real
+   `group/cw` card markup). Add `&flip=1` to open the Add to List back face. Top Trending, the
+   schedule panel, Top Posts, the search dialog, the navigation rail and the carousel arrows are
+   public on the real `/home`: inject the active stylesheet there to check their HUD panels, tab
+   rows, timeline, post cards, search rows, rail and controls, and — while signed in — the account
+   dropdown and notification tray. Anime detail pages such as `/anime/<slug>` are public too; check
+   their hero, facts rail, tabs, chips, cast rows, discussions and related rail. Watch pages such as
+   `/watch/<slug>` expose the shell without login; check the report banner, toolbar, server selector,
+   about/rating, comments and episode rail — but leave the iframe player and its controls alone. If a
+   change looks right there, it looks right on the site.
 
 2. **Reload the unpacked extension** (`chrome://extensions` → ⟳) before testing in the real site.
    Content scripts are cached until you do.
 
-3. **Respect reduced motion.** Anything that moves belongs behind the `prefers-reduced-motion`
-   guard already in `themes/fx.css`.
+3. **Gate motion on the extension's switch.** Anything that moves belongs behind
+   `html[data-bra-anim="off"]`, the popup's **Animations → Off**. Do not use
+   `prefers-reduced-motion`: that query follows the OS, so the same stored setting would look
+   different on two machines and a frozen skin would read as a bug.
 
 ## Adding a theme
 

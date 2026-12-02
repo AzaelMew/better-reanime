@@ -45,17 +45,31 @@ html[data-bra-theme="ghibli"]:root .header-cta {
     inset 0 1px 0 rgb(255 255 255 / .45),
     0 8px 22px rgb(8 14 8 / .45);
   text-shadow: 0 1px 0 rgb(255 255 255 / .3);
-  transition: filter .26s ease, box-shadow .26s ease, transform .26s ease;
+  transition: filter .26s ease, box-shadow .26s ease, transform .26s ease, scale .26s ease;
 }
 
 html[data-bra-theme="ghibli"]:root :is(button, a).bg-primary:hover,
 html[data-bra-theme="ghibli"]:root .header-cta:hover {
   filter: brightness(1.05) saturate(1.02);
+  /* The site builds this CTA as a slanted box (-skew-x-12) with a counter-skewed
+     label. Letting the box's skew slide off is this skin's lean on hover — that
+     stays on the button; the label cancels it over the same beat (below) so the
+     arrow and text stay level while the button tilts and grows. */
   transform: translateY(-1px);
   box-shadow:
     inset 0 0 0 1px rgb(255 252 240 / .7),
     inset 0 1px 0 #fff,
     0 12px 30px rgb(8 14 8 / .5);
+}
+/* the label leans out of the way instead of tilting with the button */
+html[data-bra-theme="ghibli"]:root :is(button, a).bg-primary .skew-x-12,
+html[data-bra-theme="ghibli"]:root .header-cta .skew-x-12 {
+  transition: transform .26s ease;
+}
+
+html[data-bra-theme="ghibli"]:root :is(button, a).bg-primary:hover .skew-x-12,
+html[data-bra-theme="ghibli"]:root .header-cta:hover .skew-x-12 {
+  transform: none;
 }
 
 /* a soot-ball hanging on the button's trailing end, breathing gently */
@@ -100,7 +114,7 @@ html[data-bra-theme="ghibli"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden
 }
 
 /* vine sprig in the top-left corner */
-html[data-bra-theme="ghibli"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:before {
+html[data-bra-theme="ghibli"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:not([class*="rotate-y-180"]):before {
   content: "";
   position: absolute;
   z-index: 20;
@@ -117,7 +131,7 @@ html[data-bra-theme="ghibli"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden
 }
 
 /* soot sprite in the bottom-right, pure CSS: one ball, two eyes */
-html[data-bra-theme="ghibli"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:after {
+html[data-bra-theme="ghibli"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden:not([class*="rotate-y-180"]):after {
   content: "";
   position: absolute;
   z-index: 20;
@@ -137,11 +151,11 @@ html[data-bra-theme="ghibli"]:root a.group > .aspect-\[3\/4\] > .overflow-hidden
 }
 
 @media (hover: hover) {
-  html[data-bra-theme="ghibli"]:root a.group:hover > .aspect-\[3\/4\] > .overflow-hidden:before {
+  html[data-bra-theme="ghibli"]:root a.group:hover > .aspect-\[3\/4\] > .overflow-hidden:not([class*="rotate-y-180"]):before {
     opacity: .85;
     transform: rotate(0deg) scale(1);
   }
-  html[data-bra-theme="ghibli"]:root a.group:hover > .aspect-\[3\/4\] > .overflow-hidden:after {
+  html[data-bra-theme="ghibli"]:root a.group:hover > .aspect-\[3\/4\] > .overflow-hidden:not([class*="rotate-y-180"]):after {
     opacity: 1;
     transform: none;
     transition-delay: .12s;
@@ -222,6 +236,2402 @@ html[data-bra-theme="ghibli"]:root .top-head {
   box-shadow: 0 16px 48px rgb(8 14 8 / .5), 0 1px 0 oklch(.86 .06 92 / .12);
 }
 
-html[data-bra-theme="ghibli"]:root header a[href$="/home"] img {
-  filter: hue-rotate(35deg) saturate(.85) brightness(1.02);
+/* --------------------------------------------------------- continue watching */
+
+html[data-bra-theme="ghibli"]:root section:has(a[class*="group/cw"]) h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #f7f0dd;
+  text-shadow: 0 1px 0 rgb(16 26 14 / .7);
+}
+
+html[data-bra-theme="ghibli"]:root section:has(a[class*="group/cw"]) h2:before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  background: url(img/gb-sprig.svg) center / contain no-repeat;
+  opacity: .9;
+  rotate: -6deg;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / .45));
+}
+
+html[data-bra-theme="ghibli"]:root section:has(a[class*="group/cw"]) a[href*="continue-watching"] {
+  color: var(--gb-sage);
+  letter-spacing: .02em;
+}
+
+html[data-bra-theme="ghibli"]:root section:has(a[class*="group/cw"]) a[href*="continue-watching"]:hover {
+  color: var(--gb-cream);
+  text-shadow: 0 0 10px oklch(.80 .08 148 / .5);
+}
+
+/* the dedicated /continue-watching hero (same page as the cards) */
+html[data-bra-theme="ghibli"]:root body:has(a[class*="group/cw"]) h1.mb-1.text-3xl.font-extrabold {
+  color: #f7f0dd;
+  text-shadow: 0 1px 0 rgb(6 10 6 / .8), 0 0 24px oklch(.86 .06 92 / .18);
+}
+
+html[data-bra-theme="ghibli"]:root body:has(a[class*="group/cw"]) h1.mb-1.text-3xl.font-extrabold + p {
+  color: var(--gb-sage);
+  letter-spacing: .02em;
+}
+
+/* card frame */
+html[data-bra-theme="ghibli"]:root a[class*="group/cw"] > div > div[class*="aspect-video"] {
+  border-radius: 14px;
+  background: var(--gb-ink);
+  box-shadow:
+    0 12px 28px rgb(6 10 6 / .55),
+    0 0 0 1px oklch(.80 .08 148 / .22);
+  transition: box-shadow .3s ease;
+}
+
+html[data-bra-theme="ghibli"]:root a[class*="group/cw"]:hover > div > div[class*="aspect-video"] {
+  box-shadow:
+    0 16px 36px rgb(6 10 6 / .6),
+    0 0 0 1px oklch(.80 .08 148 / .5),
+    0 0 22px oklch(.80 .08 148 / .16);
+}
+
+html[data-bra-theme="ghibli"]:root a[class*="group/cw"] > div > div[class*="aspect-video"] > img {
+  transition: filter .4s ease, transform .4s ease;
+}
+
+html[data-bra-theme="ghibli"]:root a[class*="group/cw"]:hover > div > div[class*="aspect-video"] > img {
+  filter: saturate(.98) brightness(1.04);
+}
+
+/* late sun on the meadow, not a black veil */
+html[data-bra-theme="ghibli"]:root :is(a[class*="group/cw"] [class*="bg-black/50"], a.group > div[class*="aspect-"] > div[class*="overflow-hidden"] > div[class*="bg-black/60"]) {
+  background:
+    radial-gradient(120% 130% at 50% 100%, oklch(.86 .06 92 / .18), transparent 58%),
+    linear-gradient(to top, rgb(16 19 16 / .82), rgb(16 19 16 / .28) 58%, rgb(16 19 16 / .06));
+}
+
+/* cream play plate with a sage ring */
+html[data-bra-theme="ghibli"]:root :is(a[class*="group/cw"] [class*="bg-black/50"] > button, a.group > div[class*="aspect-"] > div[class*="overflow-hidden"] > div[class*="bg-black/60"] > div, div[class*="hud-panel"]:has(.top-head) button[style*="--hover-color"] > div[class*="z-10"] > div[class*="h-10"][class*="w-10"]) {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(255 250 235 / .7);
+  border-radius: 50%;
+  color: #2d3a26;
+  background: radial-gradient(circle at 32% 24%, #fffaf0, var(--gb-cream) 58%, #e3d9b8);
+  box-shadow:
+    inset 0 0 0 2px rgb(111 143 100 / .42),
+    0 6px 16px rgb(6 10 6 / .5),
+    0 0 14px oklch(.86 .06 92 / .25);
+  transition: scale .26s ease, box-shadow .26s ease, filter .26s ease;
+}
+
+html[data-bra-theme="ghibli"]:root :is(a[class*="group/cw"] [class*="bg-black/50"] > button:hover, a.group:hover > div[class*="aspect-"] > div[class*="overflow-hidden"] > div[class*="bg-black/60"] > div, div[class*="hud-panel"]:has(.top-head) button[style*="--hover-color"]:hover > div[class*="z-10"] > div[class*="h-10"][class*="w-10"]) {
+  scale: 1.06;
+  filter: brightness(1.04);
+  box-shadow:
+    inset 0 0 0 2px rgb(111 143 100 / .7),
+    0 8px 22px rgb(6 10 6 / .55),
+    0 0 22px oklch(.86 .06 92 / .45);
+}
+
+html[data-bra-theme="ghibli"]:root :is(a[class*="group/cw"] [class*="bg-black/50"] > button, a.group > div[class*="aspect-"] > div[class*="overflow-hidden"] > div[class*="bg-black/60"] > div, div[class*="hud-panel"]:has(.top-head) button[style*="--hover-color"] > div[class*="z-10"] > div[class*="h-10"][class*="w-10"]) > svg {
+  width: 22px;
+  height: 22px;
+  color: #2d3a26;
+}
+
+/* time pills */
+html[data-bra-theme="ghibli"]:root a[class*="group/cw"] > div > div[class*="aspect-video"] > .absolute.top-2.left-2,
+html[data-bra-theme="ghibli"]:root a[class*="group/cw"] > div > div[class*="aspect-video"] > .absolute.right-2.bottom-2 {
+  border-radius: 999px;
+  border: 1px solid oklch(.80 .08 148 / .35);
+  background: rgb(16 26 14 / .76);
+  color: #f3e6c8;
+  padding: 3px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .03em;
+  backdrop-filter: blur(4px);
+}
+
+html[data-bra-theme="ghibli"]:root a[class*="group/cw"] > div > div[class*="aspect-video"] > .absolute.top-2.left-2 {
+  background: rgb(243 230 200 / .94);
+  color: #2d3a26;
+}
+
+html[data-bra-theme="ghibli"]:root a[class*="group/cw"] > div > div[class*="aspect-video"] > .absolute.right-2.bottom-2 {
+  color: #dbe6c4;
+}
+
+/* remove button */
+html[data-bra-theme="ghibli"]:root a[class*="group/cw"] > div > div[class*="aspect-video"] > button[aria-label*="Remove"] {
+  border: 1px solid oklch(.80 .08 148 / .4);
+  border-radius: 50%;
+  background: rgb(16 26 14 / .76);
+  color: var(--gb-cream);
+  padding: 5px;
+  backdrop-filter: blur(4px);
+}
+
+html[data-bra-theme="ghibli"]:root a[class*="group/cw"] > div > div[class*="aspect-video"] > button[aria-label*="Remove"]:hover {
+  background: var(--gb-cream);
+  border-color: var(--gb-sage);
+  color: var(--gb-ink);
+}
+
+/* progress rail: early sage fading to cream */
+html[data-bra-theme="ghibli"]:root a[class*="group/cw"] > div > div[class*="aspect-video"] > .absolute.right-0.bottom-0.left-0 {
+  height: 6px;
+  background: #263020;
+  box-shadow: inset 0 1px 2px rgb(6 10 6 / .8);
+}
+
+html[data-bra-theme="ghibli"]:root a[class*="group/cw"] > div > div[class*="aspect-video"] > .absolute.right-0.bottom-0.left-0 > .h-full {
+  position: relative;
+  border-radius: 0 999px 999px 0;
+  background: linear-gradient(90deg, var(--gb-sage-deep), var(--gb-sage) 42%, var(--gb-sky) 72%, var(--gb-cream));
+  box-shadow: 0 0 10px oklch(.80 .08 148 / .45);
+}
+
+html[data-bra-theme="ghibli"]:root a[class*="group/cw"] > div > div[class*="aspect-video"] > .absolute.right-0.bottom-0.left-0 > .h-full:after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -1px;
+  width: 7px;
+  height: 7px;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: var(--gb-cream);
+  box-shadow: 0 0 9px 2px oklch(.86 .06 92 / .6);
+}
+
+/* title */
+html[data-bra-theme="ghibli"]:root a[class*="group/cw"] h3 {
+  color: var(--gb-cream);
+  transition: color .26s ease;
+}
+
+html[data-bra-theme="ghibli"]:root a[class*="group/cw"]:hover h3 {
+  color: #fffaf0;
+}
+
+/* ---------------------------------------------------------------- anime cards */
+
+/* keep the score/dub badges and the hover plate above the poster's own corner
+   or halftone art */
+html[data-bra-theme="ghibli"]:root a.group > div[class*="aspect-"] > div[class*="overflow-hidden"] > span[data-slot="badge"],
+html[data-bra-theme="ghibli"]:root a.group > div[class*="aspect-"] > div[class*="overflow-hidden"] > div[class*="bottom-1.5"] span[data-slot="badge"] {
+  z-index: 23;
+}
+
+html[data-bra-theme="ghibli"]:root a.group > div[class*="aspect-"] > div[class*="overflow-hidden"] > div[class*="bg-black/60"] {
+  z-index: 22;
+}
+
+html[data-bra-theme="ghibli"]:root a.group > div[class*="aspect-"] > div[class*="overflow-hidden"] {
+  border-radius: 10px;
+  background: var(--gb-ink);
+  box-shadow: 0 10px 26px rgb(6 10 6 / .45);
+  transition: box-shadow .3s ease;
+}
+
+html[data-bra-theme="ghibli"]:root a.group:hover > div[class*="aspect-"] > div[class*="overflow-hidden"] {
+  box-shadow:
+    0 14px 32px rgb(6 10 6 / .5),
+    0 0 0 1px oklch(.80 .08 148 / .45),
+    0 0 20px oklch(.80 .08 148 / .14);
+}
+
+/* score badge */
+html[data-bra-theme="ghibli"]:root a.group > div[class*="aspect-"] > div[class*="overflow-hidden"] > span[data-slot="badge"][class*="top-2"] {
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid oklch(.80 .08 148 / .38);
+  background: rgb(243 230 200 / .94);
+  color: #2d3a26;
+  font-size: 10px;
+  box-shadow: 0 2px 8px rgb(6 10 6 / .35);
+  backdrop-filter: blur(4px);
+}
+
+html[data-bra-theme="ghibli"]:root a.group > div[class*="aspect-"] > div[class*="overflow-hidden"] > span[data-slot="badge"][class*="top-2"] svg {
+  color: var(--gb-sage-deep);
+  fill: var(--gb-sage-deep);
+}
+
+/* sub / dub / total badge */
+html[data-bra-theme="ghibli"]:root a.group > div[class*="aspect-"] > div[class*="overflow-hidden"] > div[class*="bottom-1.5"] span[data-slot="badge"] {
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid oklch(.80 .08 148 / .38);
+  background: rgb(16 26 14 / .78);
+  color: var(--gb-cream);
+  font-size: 10px;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgb(6 10 6 / .35);
+  backdrop-filter: blur(4px);
+}
+
+html[data-bra-theme="ghibli"]:root a.group > div[class*="aspect-"] > div[class*="overflow-hidden"] > div[class*="bottom-1.5"] span[data-slot="badge"] svg {
+  color: #dbe6c4;
+}
+
+html[data-bra-theme="ghibli"]:root a.group > div[class*="aspect-"] > div[class*="overflow-hidden"] > div[class*="bottom-1.5"] span[class*="text-white/20"] {
+  color: var(--gb-sage);
+  opacity: .5;
+}
+
+html[data-bra-theme="ghibli"]:root a.group > div[class*="aspect-"] > div[class*="overflow-hidden"] > div[class*="top-1.5"][class*="right-1.5"] > button {
+  border: 1px solid oklch(.80 .08 148 / .45);
+  border-radius: 50%;
+  background: rgb(243 230 200 / .92);
+  color: #2d3a26;
+  box-shadow: 0 2px 10px rgb(6 10 6 / .45);
+  transition: background-color .24s ease, color .24s ease, border-color .24s ease, box-shadow .24s ease;
+}
+
+html[data-bra-theme="ghibli"]:root a.group > div[class*="aspect-"] > div[class*="overflow-hidden"] > div[class*="top-1.5"][class*="right-1.5"] > button:hover {
+  background: var(--gb-cream);
+  border-color: var(--gb-sage);
+  color: var(--gb-ink);
+  box-shadow: 0 0 16px oklch(.86 .06 92 / .4);
+}
+
+html[data-bra-theme="ghibli"]:root a.group h3[data-anime-title] {
+  color: var(--gb-cream);
+  transition: color .26s ease;
+}
+
+html[data-bra-theme="ghibli"]:root a.group:hover h3[data-anime-title] {
+  color: #fffaf0;
+}
+
+html[data-bra-theme="ghibli"]:root a.group > div:last-child p {
+  color: rgb(185 207 174 / .75);
+}
+
+html[data-bra-theme="ghibli"]:root a.group > div:last-child span[class*="size-1.5"] {
+  background: var(--gb-sage);
+  box-shadow: 0 0 8px oklch(.80 .08 148 / .6);
+}
+
+/* ------------------------------------------------------------- add to list */
+
+/* The "+" on a card flips it to the site's Add to List face: a second,
+   rotated layer inside the poster with a blurred cover, header, close button
+   and six status rows. These rules repaint that face; the flip transform
+   stays the site's. */
+/* The open panel sits above the fixed particle layer (z 45), and the front
+   card stops taking clicks so its + cannot shadow the panel's close button. */
+html[data-bra-theme="ghibli"]:root a.group:has(> div[class*="aspect-"] > div[class*="rotate-y-180"]) {
+  position: relative;
+  z-index: 46;
+}
+
+html[data-bra-theme="ghibli"]:root a.group > div[class*="aspect-"][class*="rotate-y-180"] > div[class*="overflow-hidden"]:not([class*="rotate-y-180"]) {
+  visibility: hidden !important;
+  pointer-events: none;
+}
+
+html[data-bra-theme="ghibli"]:root a.group > div[class*="aspect-"] > div[class*="rotate-y-180"] {
+  background: #171b16;
+  border: 0 solid transparent;
+  z-index: 40;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px oklch(.80 .08 148 / .3), 0 14px 30px rgb(6 10 6 / .5);
+}
+
+html[data-bra-theme="ghibli"]:root a.group > div[class*="aspect-"] > div[class*="rotate-y-180"] > div:first-child > img {
+  filter: blur(30px) saturate(.95) brightness(.66);
+  opacity: .5;
+}
+
+html[data-bra-theme="ghibli"]:root a.group > div[class*="aspect-"] > div[class*="rotate-y-180"] > div:first-child > div[class*="bg-black/80"] {
+  background: radial-gradient(120% 120% at 82% 0%, oklch(.86 .06 92 / .22), transparent 60%), linear-gradient(160deg, rgb(16 19 16 / .9), rgb(23 27 22 / .72));
+}
+
+html[data-bra-theme="ghibli"]:root a.group > div[class*="aspect-"] > div[class*="rotate-y-180"] > div[class*="h-full"][class*="flex-col"] > div:first-child > span {
+  color: var(--gb-cream);
+  letter-spacing: .18em;
+  text-shadow: 0 0 10px oklch(.86 .06 92 / .35);
+}
+
+html[data-bra-theme="ghibli"]:root a.group > div[class*="aspect-"] > div[class*="rotate-y-180"] > div[class*="h-full"][class*="flex-col"] > div:first-child > button {
+  border: 1px solid oklch(.80 .08 148 / .5);
+  border-radius: 50%;
+  background: rgb(243 230 200 / .92);
+  color: #2d3a26;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease;
+
+}
+
+html[data-bra-theme="ghibli"]:root a.group > div[class*="aspect-"] > div[class*="rotate-y-180"] > div[class*="h-full"][class*="flex-col"] > div:first-child > button:hover {
+  background: var(--gb-cream);
+  border-color: var(--gb-sage);
+  color: var(--gb-ink);
+  box-shadow: 0 0 16px oklch(.86 .06 92 / .4);
+}
+
+html[data-bra-theme="ghibli"]:root a.group > div[class*="aspect-"] > div[class*="rotate-y-180"] > div[class*="h-full"][class*="flex-col"] > div:first-child > button {
+  position: relative;
+}
+
+html[data-bra-theme="ghibli"]:root a.group > div[class*="aspect-"] > div[class*="rotate-y-180"] > div[class*="h-full"][class*="flex-col"] > div:first-child > button:before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: inherit;
+}
+
+html[data-bra-theme="ghibli"]:root a.group > div[class*="aspect-"] > div[class*="rotate-y-180"] > div[class*="h-full"][class*="flex-col"] > div:nth-child(2) > button {
+  border-radius: 8px;
+  color: rgb(243 230 200 / .72);
+  transition: background-color .2s ease, color .2s ease, box-shadow .2s ease;
+}
+
+html[data-bra-theme="ghibli"]:root a.group > div[class*="aspect-"] > div[class*="rotate-y-180"] > div[class*="h-full"][class*="flex-col"] > div:nth-child(2) > button:hover {
+  background: oklch(.80 .08 148 / .12);
+  color: #f7f0dd;
+}
+
+html[data-bra-theme="ghibli"]:root a.group > div[class*="aspect-"] > div[class*="rotate-y-180"] > div[class*="h-full"][class*="flex-col"] > div:nth-child(2) > button[class*="bg-white/10"] {
+  background: oklch(.80 .08 148 / .22);
+  color: #fffaf0;
+  box-shadow: inset 0 0 0 1px oklch(.80 .08 148 / .45);
+}
+
+html[data-bra-theme="ghibli"]:root a.group > div[class*="aspect-"] > div[class*="rotate-y-180"] > div[class*="h-full"][class*="flex-col"] > div:nth-child(2) > button > svg {
+  color: inherit;
+}
+
+html[data-bra-theme="ghibli"]:root a.group > div[class*="aspect-"] > div[class*="rotate-y-180"] > div[class*="h-full"][class*="flex-col"] > div:nth-child(2) > button > span.absolute {
+  background: currentColor;
+}
+
+/* Sage at rest, and hover warms the accent to the cream the clouds are lit
+   with — the quietest hover of the set, on purpose. */
+html[data-bra-theme="ghibli"]:root {
+  --bra-logo-ink: var(--gb-sage);
+  --bra-logo-ink-hot: var(--gb-cream);
+  --bra-logo-glow: oklch(.80 .08 148 / .16);
+  --bra-logo-glow-hot: oklch(.86 .06 92 / .35);
+}
+
+/* ------------------------------------------------------------ top trending */
+
+/* The home page's Top Trending rail: a HUD panel with Day/Week/Month tabs and
+   ten 100px ranked rows. The skin repaints the shell, tabs and rows; the site
+   keeps the layout, the hover lift and each row's cover image. */
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) {
+  position: relative;
+  z-index: 46;
+  background: radial-gradient(120% 70% at 100% 0%, rgb(243 230 200 / .08), transparent 62%), linear-gradient(165deg, #1a2018, #101310 68%);
+  border-color: oklch(.80 .08 148 / .36);
+  border-radius: 16px;
+  box-shadow: 0 18px 40px rgb(4 8 4 / .5), inset 0 0 0 1px rgb(243 230 200 / .05);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) .hud-corner {
+  border-color: oklch(.80 .08 148 / .5);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) .hud-vents {
+  background: repeating-linear-gradient(-82deg, oklch(.80 .08 148 / .38) 0 2px, transparent 2px 7px);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) .top-head {
+  border-bottom-color: oklch(.80 .08 148 / .2);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) .top-head:after {
+  background-image: linear-gradient(90deg, var(--gb-sage) 0 34px, transparent 34px 41px, oklch(.80 .08 148 / .55) 41px 55px, transparent 55px 62px, oklch(.86 .06 92 / .35) 62px 72px, transparent 72px);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) .top-head h2 {
+  display: block;
+  color: #fffaf0;
+  font-family: inherit;
+  font-size: 17px;
+  letter-spacing: .01em;
+  text-transform: none;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgb(4 8 4 / .9), 0 0 16px rgb(168 199 154 / .14);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) .top-tab {
+  padding: 2px 4px;
+  margin-left: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: rgb(243 230 200 / .72);
+  font-family: inherit;
+  font-size: 9px;
+  letter-spacing: .06em;
+  white-space: nowrap;
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) .top-tab:hover {
+  color: #fffaf0;
+  background: oklch(.80 .08 148 / .12);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) .top-tab + .top-tab {
+  margin-left: 3px;
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) .top-tab.is-active {
+  color: #101a0e;
+  background: linear-gradient(135deg, #fffaf0, var(--gb-sage));
+  border-color: oklch(.80 .08 148 / .65);
+  box-shadow: 0 0 12px oklch(.80 .08 148 / .3);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) .top-tab.is-active:after {
+  top: auto;
+  bottom: -1px;
+  background: var(--gb-sage);
+  box-shadow: 0 0 8px oklch(.80 .08 148 / .7);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) button[style*="--hover-color"] {
+  --hover-color: var(--gb-sage) !important;
+  background: linear-gradient(150deg, #1a2018, #131711);
+  border-color: oklch(.80 .08 148 / .14);
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px rgb(243 230 200 / .04);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) button[style*="--hover-color"]:hover {
+  border-color: oklch(.80 .08 148 / .45);
+  box-shadow: 0 10px 24px rgb(4 8 4 / .5), inset 0 0 0 2px rgb(243 230 200 / .08);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) button[style*="--hover-color"] > img {
+  opacity: .22;
+  filter: sepia(.2) saturate(.85) brightness(.95) hue-rotate(5deg);
+  mix-blend-mode: screen;
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) button[style*="--hover-color"]:hover > img {
+  opacity: .5;
+  filter: sepia(.1) saturate(.95) brightness(1) hue-rotate(3deg);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) button[style*="--hover-color"] > div[class*="bg-gradient-to-r"] {
+  background-image: linear-gradient(90deg, #1a2018 0%, rgb(26 32 24 / .9) 44%, transparent 100%);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) button[style*="--hover-color"] > div[class*="bg-gradient-to-t"] {
+  background-image: linear-gradient(0deg, #1a2018 0%, transparent 78%);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) button[style*="--hover-color"] > div[class*="w-1.5"] {
+  opacity: .45;
+  background: var(--hover-color);
+  box-shadow: 0 0 16px oklch(.80 .08 148 / .7);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) button[style*="--hover-color"]:hover > div[class*="w-1.5"] {
+  opacity: 1;
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) button[style*="--hover-color"] > div[class*="z-10"] div[class*="w-12"] span[style*="-webkit-text-stroke"] {
+  opacity: .2;
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) button[style*="--hover-color"]:hover > div[class*="z-10"] div[class*="w-12"] span[style*="-webkit-text-stroke"] {
+  opacity: .45;
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) button[style*="--hover-color"] > div[class*="z-10"] div[class*="w-12"] span[class*="relative"] {
+  color: #fffaf0;
+  text-shadow: 0 0 14px oklch(.80 .08 148 / .3);
+}
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) button[style*="--hover-color"]:hover > div[class*="z-10"] div[class*="w-12"] span[class*="relative"] {
+  color: var(--gb-sage);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) button[style*="--hover-color"] h3 {
+  color: #fffaf0;
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) button[style*="--hover-color"]:hover h3 {
+  color: var(--gb-sage);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) button[style*="--hover-color"] > div[class*="z-10"] h3 + div > span:first-child {
+  color: var(--gb-cream);
+  filter: drop-shadow(0 0 8px rgb(243 230 200 / .35));
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) button[style*="--hover-color"] > div[class*="z-10"] h3 + div > span:nth-child(2) {
+  color: rgb(243 230 200 / .72);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) button[style*="--hover-color"] > div[class*="z-10"] h3 + div > div[class*="bg-white/5"] {
+  background: oklch(.80 .08 148 / .16);
+  border: 1px solid oklch(.80 .08 148 / .36);
+  border-radius: 999px;
+  color: #fffaf0;
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) button[style*="--hover-color"] > div[class*="z-10"] h3 + div > div[class*="bg-white/5"] svg {
+  color: var(--gb-sage);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) button[style*="--hover-color"] > div[class*="z-10"] h3 + div > div[class*="bg-white/5"] span[class*="text-white/20"] {
+  color: rgb(243 230 200 / .25);
+}
+
+/* the md breakpoint gives the rail a four-column sidebar: let the tabs fall
+   under the heading instead of squeezing “MONTH” off the panel */
+@media (max-width: 1279px) {
+  html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) .top-head {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    row-gap: 6px;
+  }
+
+  html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) .top-head h2 {
+    flex: 1 0 100%;
+  }
+
+  html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) .top-head > div {
+    margin-left: auto;
+  }
+}
+
+/* ------------------------------------------------------ schedule + top posts */
+
+html[data-bra-theme="ghibli"]:root {
+  --side-panel-bg: radial-gradient(120% 70% at 100% 0%, rgb(243 230 200 / .08), transparent 62%), linear-gradient(165deg, #1a2018, #101310 68%);
+  --side-panel-border: oklch(.80 .08 148 / .22);
+  --side-panel-radius: 16px;
+  --side-panel-shadow: 0 18px 40px rgb(4 8 4 / .5), inset 0 0 0 1px rgb(243 230 200 / .05);
+  --side-corner: oklch(.80 .08 148 / .5);
+  --side-corner-br: oklch(.80 .08 148 / .5);
+  --side-vents: repeating-linear-gradient(-82deg, oklch(.80 .08 148 / .38) 0 2px, transparent 2px 7px);
+  --side-head-border: oklch(.80 .08 148 / .2);
+  --side-accent: var(--gb-sage);
+  --side-hover-accent: var(--gb-sage);
+  --side-accent-soft: oklch(.80 .08 148 / .55);
+  --side-accent-faint: oklch(.86 .06 92 / .35);
+  --side-accent-glow: 0 0 12px oklch(.80 .08 148 / .35);
+  --side-ink: #101a0e;
+  --side-sched-title: #f3e6c8;
+  --side-sched-title-hover: var(--gb-sage);
+  --side-sched-muted: rgb(243 230 200 / .55);
+  --side-sched-hover-bg: oklch(.80 .08 148 / .1);
+  --side-sched-line: oklch(.80 .08 148 / .3);
+  --side-sched-tick: var(--gb-sage);
+  --side-sched-badge-bg: oklch(.80 .08 148 / .1);
+  --side-sched-border: oklch(.80 .08 148 / .3);
+  --side-sched-badge-color: #f3e6c8;
+  --side-sched-badge-radius: 999px;
+  --side-sched-row-radius: 12px;
+  --side-arrow-bg: #1a2018;
+  --side-arrow-border: oklch(.80 .08 148 / .2);
+  --side-arrow-radius: 8px;
+  --side-post-bg: linear-gradient(150deg, #1a2018, #131711);
+  --side-post-border: oklch(.80 .08 148 / .14);
+  --side-post-radius: 14px;
+  --side-post-title: #f3e6c8;
+  --side-post-muted: rgb(243 230 200 / .55);
+  --side-post-host-bg: #131711;
+  --side-post-hover-shadow: 0 10px 24px rgb(4 8 4 / .5), 0 0 0 2px rgb(243 230 200 / .08);
+  --side-tag-bg: var(--gb-sage);
+  --side-tag-ink: #101a0e;
+  --side-tag-radius: 999px;
+  --side-avatar-ring: oklch(.80 .08 148 / .45);
+  --side-host-muted: rgb(243 230 200 / .55);
+  --side-host-open: var(--gb-sage);
+}
+
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head),
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.posts-head) {
+  position: relative;
+  z-index: 46;
+  background: var(--side-panel-bg);
+  border-color: var(--side-panel-border);
+  border-radius: var(--side-panel-radius);
+  box-shadow: var(--side-panel-shadow);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .hud-corner,
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.posts-head) .hud-corner {
+  border-color: var(--side-corner);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .hud-corner-br,
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.posts-head) .hud-corner-br {
+  border-color: var(--side-corner-br);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .hud-vents,
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.posts-head) .hud-vents {
+  background: var(--side-vents);
+}
+
+/* schedule */
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .sched-head {
+  border-bottom-color: var(--side-head-border);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .sched-head:after,
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.posts-head) .posts-head:after {
+  background-image: linear-gradient(90deg, var(--side-accent) 0 34px, transparent 34px 41px, var(--side-accent-soft) 41px 55px, transparent 55px 62px, var(--side-accent-faint) 62px 72px, transparent 72px);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .sched-head > button[aria-label] {
+  background: var(--side-arrow-bg);
+  border: 1px solid var(--side-arrow-border);
+  border-radius: var(--side-arrow-radius);
+  color: var(--side-sched-muted);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .sched-head > button[aria-label]:hover {
+  color: var(--side-sched-title);
+  border-color: var(--side-accent);
+  background: var(--side-sched-hover-bg);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .sched-head > div > button > span:first-child {
+  color: var(--side-sched-muted);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .sched-head > div > button > span.text-primary {
+  color: var(--side-accent);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .sched-head .h-badge.day-tile:not(.bg-primary) {
+  background: var(--side-sched-badge-bg);
+  border: 1px solid var(--side-sched-border);
+  border-radius: var(--side-sched-badge-radius);
+  color: var(--side-sched-muted);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .sched-head .h-badge.day-tile.bg-primary {
+  background: var(--side-accent);
+  border: 1px solid var(--side-accent);
+  border-radius: var(--side-sched-badge-radius);
+  color: var(--side-ink);
+  box-shadow: var(--side-accent-glow);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .sched-row {
+  border-radius: var(--side-sched-row-radius);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .sched-row:hover {
+  background: var(--side-sched-hover-bg);
+  box-shadow: inset 2px 0 0 var(--side-hover-accent);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .sched-row > div:first-child > span:first-child {
+  color: var(--side-sched-muted);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .sched-row:hover > div:first-child > span:first-child {
+  color: var(--side-hover-accent);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .sched-row [data-anime-title] {
+  color: var(--side-sched-title);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .sched-row:hover [data-anime-title] {
+  color: var(--side-sched-title-hover);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .sched-row span.rounded-md {
+  background: var(--side-sched-badge-bg);
+  border: 1px solid var(--side-sched-border);
+  border-radius: var(--side-sched-badge-radius);
+  color: var(--side-sched-badge-color);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .sched-row > div:last-child .font-mono {
+  color: var(--side-sched-muted);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .sched-row:hover > div:last-child .font-mono {
+  color: var(--side-hover-accent);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .sched-row > div:last-child svg {
+  color: var(--side-hover-accent);
+  fill: currentColor;
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .sched-row div[class*="w-[1px]"] {
+  background: var(--side-sched-line);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .sched-row div[class*="h-[1px]"][class*="w-[12px]"] {
+  background: var(--side-sched-tick);
+  box-shadow: 0 0 8px var(--side-sched-tick);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) div[class*="z-20"][class*="h-0"] > div.rotate-45 {
+  background: var(--side-accent);
+  box-shadow: 0 0 12px var(--side-accent);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) div[class*="z-20"][class*="h-0"] > div[class*="bg-gradient-to-r"] {
+  background-image: linear-gradient(to right, var(--side-accent), transparent);
+}
+
+/* top posts */
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.posts-head) .posts-head {
+  border-bottom-color: var(--side-head-border);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.posts-head) .posts-head h2 {
+  color: var(--side-sched-title);
+  font-size: 17px;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.posts-head) .posts-head .view-more {
+  color: var(--side-accent);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.posts-head) .posts-head .view-more:hover {
+  color: var(--side-hover-accent);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.posts-head) .post-item {
+  background: var(--side-post-bg);
+  border-color: var(--side-post-border);
+  border-radius: var(--side-post-radius);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.posts-head) .post-item:hover {
+  border-color: var(--side-hover-accent);
+  box-shadow: var(--side-post-hover-shadow);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.posts-head) .post-tag {
+  background: var(--side-tag-bg);
+  border-radius: var(--side-tag-radius);
+  color: var(--side-tag-ink);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.posts-head) .post-stats,
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.posts-head) .post-stat {
+  color: var(--side-post-muted);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.posts-head) .post-stat svg {
+  color: var(--side-post-muted);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.posts-head) .post-item:hover .post-stat svg {
+  color: var(--side-hover-accent);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.posts-head) .post-title {
+  color: var(--side-post-title);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.posts-head) .post-item:hover .post-title {
+  color: var(--side-hover-accent);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.posts-head) .post-excerpt {
+  color: var(--side-post-muted);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.posts-head) .post-host {
+  background: var(--side-post-host-bg);
+  border-top-color: var(--side-post-border);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.posts-head) .post-host .size-6 > img:first-child {
+  border-color: var(--side-avatar-ring);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.posts-head) .post-host-sub {
+  color: var(--side-host-muted);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.posts-head) .post-open {
+  color: var(--side-host-muted);
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.posts-head) .post-item:hover .post-open {
+  color: var(--side-host-open);
+}
+
+@media (max-width: 1279px) {
+  html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .sched-head > div {
+    gap: 2px !important;
+  }
+
+  html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .sched-head .h-badge.day-tile {
+    width: 46px;
+  }
+}
+
+@media (max-width: 900px) {
+  html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .sched-head .h-badge.day-tile {
+    width: 42px;
+    font-size: 12px;
+  }
+
+  html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.sched-head) .sched-head > button[aria-label] {
+    width: 26px;
+    min-width: 26px;
+  }
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) button[style*="--hover-color"] > div[class*="z-10"] > div[class*="h-10"][class*="w-10"] {
+  transition: scale .22s ease, box-shadow .22s ease, rotate .22s ease, opacity .5s ease, translate .5s cubic-bezier(.16, 1, .3, 1);
+}
+
+/* the rail reserves a 40px slot for the play control, so keep the plate at
+   that size instead of the card's 48px; the design is unchanged */
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) button[style*="--hover-color"] > div[class*="z-10"] > div[class*="h-10"][class*="w-10"] {
+  width: 40px;
+  height: 40px;
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="hud-panel"]:has(.top-head) button[style*="--hover-color"] > div[class*="z-10"] > div[class*="h-10"][class*="w-10"] > svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ------------------------------------------------------ search bar + window */
+
+html[data-bra-theme="ghibli"]:root {
+  --srch-bg: linear-gradient(160deg, #1a2018, #101310 68%);
+  --srch-border: oklch(.80 .08 148 / .22);
+  --srch-radius: 14px;
+  --srch-shadow: 0 24px 60px rgb(4 8 4 / .55), inset 0 0 0 1px rgb(243 230 200 / .05);
+  --srch-backdrop: rgb(8 12 8 / .92);
+  --srch-accent: var(--gb-sage);
+  --srch-accent-soft: oklch(.80 .08 148 / .2);
+  --srch-accent-glow: 0 0 10px oklch(.80 .08 148 / .35);
+  --srch-text: #f3e6c8;
+  --srch-muted: rgb(243 230 200 / .68);
+  --srch-placeholder: rgb(243 230 200 / .48);
+  --srch-row-hover: oklch(.80 .08 148 / .08);
+  --srch-row-selected: oklch(.80 .08 148 / .16);
+  --srch-border-soft: oklch(.80 .08 148 / .14);
+  --srch-chip-bg: oklch(.80 .08 148 / .1);
+  --srch-chip-border: oklch(.80 .08 148 / .28);
+  --srch-chip-text: #f3e6c8;
+  --srch-chip-radius: 6px;
+  --srch-img-radius: 8px;
+  --srch-indicator: linear-gradient(90deg, var(--gb-sage) 0 34px, transparent 34px 41px, oklch(.80 .08 148 / .55) 41px 55px, transparent 55px 62px, oklch(.86 .06 92 / .35) 62px 72px, transparent 72px);
+  --srch-hatch: radial-gradient(circle, oklch(.80 .08 148 / .18) 1px, transparent 1.6px) 0 0 / 22px 22px;
+  --srch-arc: repeating-radial-gradient(circle at 100% 0%, transparent 0 11px, oklch(.80 .08 148 / .28) 11px 12px, transparent 12px 22px);
+  --srch-ruler: repeating-linear-gradient(90deg, oklch(.80 .08 148 / .35) 0 1px, transparent 1px 12px);
+  --srch-dots: radial-gradient(circle, oklch(.80 .08 148 / .35) 1px, transparent 1.6px) 0 0 / 7px 7px;
+}
+
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] {
+  background: var(--srch-backdrop);
+  backdrop-filter: blur(7px);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] .search-panel {
+  background: var(--srch-bg);
+  border-color: var(--srch-border);
+  border-radius: var(--srch-radius);
+  box-shadow: var(--srch-shadow);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] .search-hatch {
+  background-image: var(--srch-hatch);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] .search-arc {
+  background-image: var(--srch-arc);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] .search-input-dots {
+  background-image: var(--srch-dots);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] .search-ruler {
+  background-image: var(--srch-ruler);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] .search-key {
+  background: var(--srch-chip-bg);
+  border-color: var(--srch-chip-border);
+  border-radius: var(--srch-chip-radius);
+  color: var(--srch-chip-text);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] p.my-1 {
+  color: var(--srch-muted);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] [aria-label="Close search"] {
+  color: var(--srch-muted);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] [aria-label="Close search"]:hover {
+  color: var(--srch-accent);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] .search-tabs {
+  border-bottom-color: var(--srch-border-soft);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] .search-tabs > button {
+  color: var(--srch-muted);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] .search-tabs > button.text-primary {
+  color: var(--srch-accent);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] .search-tabs > button:hover {
+  color: var(--srch-text);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] .tab-indicator {
+  background-image: var(--srch-indicator);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] input {
+  background: var(--srch-row-hover);
+  box-shadow: inset 0 -1px 0 var(--srch-border-soft);
+  color: var(--srch-text);
+  caret-color: var(--srch-accent);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] input::placeholder {
+  color: var(--srch-placeholder);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] .search-label {
+  color: var(--srch-accent);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] .search-row {
+  border-bottom-color: var(--srch-border-soft);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] .search-row:hover {
+  background: var(--srch-row-hover);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] .search-row[aria-selected="true"] {
+  background: var(--srch-row-selected);
+  box-shadow: inset 2px 0 0 var(--srch-accent);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] .search-rank {
+  color: var(--srch-accent);
+  text-shadow: 0 0 10px var(--srch-accent-soft);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] .search-row img[class*="h-16"],
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] .search-row img[class*="h-14"] {
+  border-radius: var(--srch-img-radius);
+  box-shadow: 0 0 0 1px var(--srch-border-soft);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] .search-row h3 {
+  color: var(--srch-text);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] .search-row:hover h3 {
+  color: var(--srch-accent);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] .search-row p {
+  color: var(--srch-muted);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] .search-row > div:last-child {
+  color: var(--srch-muted);
+}
+
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] .search-row:hover > div:last-child,
+html[data-bra-theme="ghibli"]:root [role="dialog"][data-dialog-open] .search-row[aria-selected="true"] > div:last-child {
+  color: var(--srch-accent);
+}
+
+/* header trigger: the desktop search button and the mobile magnifier */
+html[data-bra-theme="ghibli"]:root header button[class*="min-w-[260px]"] {
+  background: var(--srch-bg);
+  border-color: var(--srch-border);
+  border-radius: var(--srch-radius);
+  box-shadow: 0 0 0 1px var(--srch-border-soft), 0 8px 18px rgb(0 0 0 / .22);
+  color: var(--srch-muted);
+}
+
+html[data-bra-theme="ghibli"]:root header button[class*="min-w-[260px]"]:hover {
+  background: var(--srch-bg);
+  border-color: var(--srch-accent);
+  color: var(--srch-text);
+}
+
+html[data-bra-theme="ghibli"]:root header button[class*="min-w-[260px]"] svg {
+  color: var(--srch-accent);
+}
+
+html[data-bra-theme="ghibli"]:root header button[class*="min-w-[260px]"] span {
+  color: var(--srch-text);
+}
+
+html[data-bra-theme="ghibli"]:root header button[class*="min-w-[260px]"] kbd {
+  background: var(--srch-chip-bg);
+  border-color: var(--srch-chip-border);
+  border-radius: var(--srch-chip-radius);
+  color: var(--srch-chip-text);
+}
+
+html[data-bra-theme="ghibli"]:root header button[aria-label="Search"] {
+  color: var(--srch-muted);
+}
+
+html[data-bra-theme="ghibli"]:root header button[aria-label="Search"]:hover {
+  color: var(--srch-accent);
+}
+
+/* ------------------------------------------------------ navigation rail + carousel arrows */
+
+html[data-bra-theme="ghibli"]:root {
+  --nav-bg: linear-gradient(180deg, rgb(26 32 24 / .94), rgb(16 19 16 / .96));
+  --nav-border: oklch(.80 .08 148 / .28);
+  --nav-accent: var(--gb-sage);
+  --nav-accent-soft: oklch(.80 .08 148 / .16);
+  --nav-accent-glow: 0 0 16px oklch(.80 .08 148 / .32);
+  --nav-text: #f3e6c8;
+  --nav-muted: rgb(243 230 200 / .55);
+  --nav-hover-bg: oklch(.80 .08 148 / .1);
+  --nav-active-bg: oklch(.80 .08 148 / .16);
+  --nav-active-border: oklch(.80 .08 148 / .32);
+  --nav-item-radius: 12px;
+  --nav-shadow: 0 0 30px rgb(4 8 4 / .35);
+  --nav-tip-bg: rgb(23 27 22 / .96);
+  --nav-tip-text: #f3e6c8;
+  --nav-tip-border: oklch(.80 .08 148 / .25);
+  --nav-arrow-bg: rgb(26 32 24 / .85);
+  --nav-arrow-border: oklch(.80 .08 148 / .3);
+  --nav-arrow-text: #f3e6c8;
+  --nav-arrow-radius: 8px;
+  --nav-round-radius: 999px;
+  --nav-arrow-shadow: 0 6px 16px rgb(4 8 4 / .35);
+  --nav-arrow-hover-bg: rgb(26 32 24 / .97);
+  --nav-arrow-hover-border: oklch(.80 .08 148 / .55);
+}
+
+
+html[data-bra-theme="ghibli"]:root aside.sb {
+  background: var(--nav-bg);
+  border-right: 1px solid var(--nav-border);
+  box-shadow: var(--nav-shadow);
+  backdrop-filter: blur(12px);
+}
+
+html[data-bra-theme="ghibli"]:root aside.sb .sb-bg {
+  background: var(--nav-bg);
+  border-right-color: var(--nav-border);
+}
+
+html[data-bra-theme="ghibli"]:root aside.sb .sb-item {
+  border-radius: var(--nav-item-radius);
+  color: var(--nav-muted);
+}
+
+html[data-bra-theme="ghibli"]:root aside.sb .sb-item svg {
+  color: currentColor;
+}
+
+html[data-bra-theme="ghibli"]:root aside.sb .sb-item:hover {
+  background: var(--nav-hover-bg);
+  color: var(--nav-text);
+}
+
+html[data-bra-theme="ghibli"]:root aside.sb .sb-item.is-active {
+  color: var(--nav-accent);
+}
+
+html[data-bra-theme="ghibli"]:root aside.sb .sb-item.is-active svg {
+  color: var(--nav-accent);
+}
+
+html[data-bra-theme="ghibli"]:root aside.sb .sb-marker:before {
+  background: var(--nav-accent);
+  box-shadow: 0 0 10px var(--nav-accent-soft);
+}
+
+html[data-bra-theme="ghibli"]:root aside.sb .sb-marker {
+  background: var(--nav-active-bg);
+  border-radius: var(--nav-item-radius);
+  box-shadow: inset 0 0 0 1px var(--nav-active-border), 0 0 14px var(--nav-accent-soft);
+}
+
+html[data-bra-theme="ghibli"]:root aside.sb .sb-label {
+  color: var(--nav-muted);
+}
+
+html[data-bra-theme="ghibli"]:root aside.sb .sb-item:hover .sb-label {
+  color: var(--nav-text);
+}
+
+html[data-bra-theme="ghibli"]:root aside.sb .sb-item.is-active .sb-label {
+  color: var(--nav-accent);
+}
+
+html[data-bra-theme="ghibli"]:root aside.sb .sb-more-toggle {
+  color: var(--nav-muted);
+}
+
+html[data-bra-theme="ghibli"]:root aside.sb .sb-more-toggle:hover {
+  background: var(--nav-hover-bg);
+  color: var(--nav-accent);
+}
+
+html[data-bra-theme="ghibli"]:root aside.sb .sb-more {
+  background: var(--nav-bg);
+  border-color: var(--nav-border);
+}
+
+html[data-bra-theme="ghibli"]:root aside.sb .sb-item[data-tip]:after {
+  background: var(--nav-tip-bg);
+  border: 1px solid var(--nav-tip-border);
+  border-radius: var(--nav-item-radius);
+  color: var(--nav-tip-text);
+  box-shadow: 0 10px 24px rgb(0 0 0 / .45);
+}
+
+/* hero slider arrows (top-right) and the row carousel arrows */
+html[data-bra-theme="ghibli"]:root [aria-label="Previous slide"], html[data-bra-theme="ghibli"]:root [aria-label="Next slide"],
+html[data-bra-theme="ghibli"]:root button[class*="size-7"][aria-label^="Previous "], html[data-bra-theme="ghibli"]:root button[class*="size-7"][aria-label^="Next "] {
+  background: var(--nav-arrow-bg);
+  border-color: var(--nav-arrow-border);
+  color: var(--nav-arrow-text) !important;
+}
+
+html[data-bra-theme="ghibli"]:root [aria-label="Previous slide"], html[data-bra-theme="ghibli"]:root [aria-label="Next slide"] {
+  border-radius: var(--nav-arrow-radius);
+  box-shadow: var(--nav-arrow-shadow);
+}
+
+html[data-bra-theme="ghibli"]:root button[class*="size-7"][aria-label^="Previous "], html[data-bra-theme="ghibli"]:root button[class*="size-7"][aria-label^="Next "] {
+  border-radius: var(--nav-round-radius);
+}
+
+html[data-bra-theme="ghibli"]:root [aria-label="Previous slide"], html[data-bra-theme="ghibli"]:root [aria-label="Next slide"]:hover,
+html[data-bra-theme="ghibli"]:root button[class*="size-7"][aria-label^="Previous "], html[data-bra-theme="ghibli"]:root button[class*="size-7"][aria-label^="Next "]:hover {
+  background: var(--nav-arrow-hover-bg);
+  border-color: var(--nav-arrow-hover-border);
+  color: var(--nav-accent) !important;
+  box-shadow: var(--nav-accent-glow);
+}
+
+html[data-bra-theme="ghibli"]:root [aria-label="Previous slide"], html[data-bra-theme="ghibli"]:root [aria-label="Next slide"] svg,
+html[data-bra-theme="ghibli"]:root button[class*="size-7"][aria-label^="Previous "], html[data-bra-theme="ghibli"]:root button[class*="size-7"][aria-label^="Next "] svg {
+  color: currentColor;
+}
+
+/* the rail gets a real start and end instead of running into the header and
+   the viewport bottom; the right corners follow the skin's radius */
+html[data-bra-theme="ghibli"]:root aside.sb {
+  top: calc(var(--sb-top, 81px) + 40px);
+  bottom: auto;
+  height: auto;
+  padding: 8px 0;
+  grid-template-rows: auto auto auto;
+  border-top: 1px solid var(--nav-border);
+  border-bottom: 1px solid var(--nav-border);
+  border-radius: 0 var(--nav-item-radius) var(--nav-item-radius) 0;
+}
+
+html[data-bra-theme="ghibli"]:root aside.sb .sb-bg {
+  border: 0;
+  border-radius: inherit;
+}
+
+/* the rail is content-sized now, so the active pill lives on the item instead
+   of the site's translated marker (which was measured for the centred rail) */
+html[data-bra-theme="ghibli"]:root aside.sb .sb-marker {
+  display: none;
+}
+
+html[data-bra-theme="ghibli"]:root aside.sb .sb-item.is-active {
+  background: var(--nav-active-bg);
+  box-shadow: inset 0 0 0 1px var(--nav-active-border), 0 0 14px var(--nav-accent-soft);
+}
+
+html[data-bra-theme="ghibli"]:root aside.sb .sb-item.is-active:before {
+  content: "";
+  position: absolute;
+  top: 25%;
+  bottom: 25%;
+  left: -12px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--nav-accent);
+  box-shadow: 0 0 10px var(--nav-accent-soft);
+}
+
+/* More grows the content-sized rail; respect the extension animation switch */
+html[data-bra-anim="on"][data-bra-theme="ghibli"]:root aside.sb .sb-more {
+  transition: grid-template-rows .32s cubic-bezier(.4, 0, .2, 1) !important;
+}
+
+html[data-bra-anim="on"][data-bra-theme="ghibli"]:root aside.sb .sb-more-inner .sb-item {
+  transition: opacity .2s ease, transform .28s cubic-bezier(.34, 1.56, .64, 1), color .16s ease, background-color .16s ease !important;
+}
+
+html[data-bra-anim="on"][data-bra-theme="ghibli"]:root aside.sb .sb-more-toggle svg {
+  transition: transform .3s cubic-bezier(.34, 1.56, .64, 1) !important;
+}
+
+html[data-bra-anim="off"][data-bra-theme="ghibli"]:root aside.sb .sb-more,
+html[data-bra-anim="off"][data-bra-theme="ghibli"]:root aside.sb .sb-more-inner .sb-item,
+html[data-bra-anim="off"][data-bra-theme="ghibli"]:root aside.sb .sb-more-toggle svg,
+html[data-bra-anim="off"][data-bra-theme="ghibli"]:root aside.sb .sb-item {
+  transition: none !important;
+}
+
+/* ------------------------------------------------------ header account + notification menus */
+
+html[data-bra-theme="ghibli"]:root {
+  --mnu-bg: var(--srch-bg);
+  --mnu-border: var(--srch-border);
+  --mnu-radius: var(--srch-radius);
+  --mnu-shadow: var(--srch-shadow);
+  --mnu-text: var(--srch-text);
+  --mnu-muted: rgb(243 230 200 / .78);
+  --mnu-faint: var(--srch-placeholder);
+  --mnu-accent: var(--srch-accent);
+  --mnu-accent-soft: var(--srch-accent-soft);
+  --mnu-hover: var(--srch-row-hover);
+  --mnu-divider: var(--srch-border-soft);
+  --mnu-img-radius: var(--srch-img-radius);
+  --mnu-soft: oklch(.80 .08 148 / .10);
+  --mnu-bar: linear-gradient(90deg, transparent, var(--gb-sage), var(--gb-cream), transparent);
+  --mnu-signout: #e4a17e;
+  --mnu-signout-bg: rgb(228 161 126 / .12);
+  --mnu-badge-text: #101a0e;
+  --mnu-scroll: var(--gb-sage);
+  --mnu-scroll-track: rgb(243 230 200 / .08);
+}
+
+/* account dropdown: the header's own w-60 menu */
+html[data-bra-theme="ghibli"]:root header div[class*="top-[calc(100%+8px)]"][class*="w-60"] {
+  color: var(--mnu-text) !important;
+  background: var(--mnu-bg) !important;
+  border-color: var(--mnu-border) !important;
+  border-radius: var(--mnu-radius) !important;
+  box-shadow: var(--mnu-shadow) !important;
+  backdrop-filter: blur(18px) saturate(1.12);
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[calc(100%+8px)]"][class*="w-60"] > div:first-child {
+  height: 3px;
+  background: var(--mnu-bar) !important;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[calc(100%+8px)]"][class*="w-60"] div[class*="rounded-lg"][class*="px-3"][class*="py-3"] {
+  background: var(--mnu-soft) !important;
+  border: 1px solid var(--mnu-divider);
+  border-radius: calc(var(--mnu-radius) * .7) !important;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[calc(100%+8px)]"][class*="w-60"] div[class*="blur-2xl"] {
+  background: var(--mnu-accent) !important;
+  opacity: .17;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[calc(100%+8px)]"][class*="w-60"] img[class*="size-10"] {
+  box-shadow: 0 0 0 2px var(--mnu-accent-soft), 0 0 14px var(--mnu-accent-soft);
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[calc(100%+8px)]"][class*="w-60"] span[class*="text-sm"][class*="font-semibold"] {
+  color: var(--mnu-text) !important;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[calc(100%+8px)]"][class*="w-60"] span[class*="text-[11px]"][class*="text-gray-400"] {
+  color: var(--mnu-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[calc(100%+8px)]"][class*="w-60"] span[class*="text-primary/60"] {
+  color: var(--mnu-accent) !important;
+  opacity: .85;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[calc(100%+8px)]"][class*="w-60"] div[class*="h-[1px]"] {
+  background: var(--mnu-divider) !important;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[calc(100%+8px)]"][class*="w-60"] a[class*="group"][class*="px-3"][class*="py-2"] {
+  color: var(--mnu-muted) !important;
+  border-radius: calc(var(--mnu-radius) * .45);
+  transition: background-color .16s ease, color .16s ease;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[calc(100%+8px)]"][class*="w-60"] a[class*="group"][class*="px-3"][class*="py-2"]:hover,
+html[data-bra-theme="ghibli"]:root header div[class*="top-[calc(100%+8px)]"][class*="w-60"] a[class*="group"][class*="px-3"][class*="py-2"]:focus-visible {
+  color: var(--mnu-accent) !important;
+  background: var(--mnu-hover) !important;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[calc(100%+8px)]"][class*="w-60"] a[class*="group"] svg {
+  color: var(--mnu-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[calc(100%+8px)]"][class*="w-60"] a[class*="group"]:hover svg,
+html[data-bra-theme="ghibli"]:root header div[class*="top-[calc(100%+8px)]"][class*="w-60"] a[class*="group"]:focus-visible svg {
+  color: var(--mnu-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[calc(100%+8px)]"][class*="w-60"] span[class*="ml-auto"][class*="bg-primary"] {
+  color: var(--mnu-badge-text) !important;
+  background: var(--mnu-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[calc(100%+8px)]"][class*="w-60"] button[class*="text-red-400"] {
+  color: var(--mnu-signout) !important;
+  border-radius: calc(var(--mnu-radius) * .45);
+  transition: background-color .16s ease, color .16s ease;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[calc(100%+8px)]"][class*="w-60"] button[class*="text-red-400"]:hover,
+html[data-bra-theme="ghibli"]:root header div[class*="top-[calc(100%+8px)]"][class*="w-60"] button[class*="text-red-400"]:focus-visible {
+  color: var(--mnu-signout) !important;
+  background: var(--mnu-signout-bg) !important;
+}
+
+/* notification dropdown: fixed, 64-wide, right-aligned under the bell */
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] {
+  color: var(--mnu-text) !important;
+  background: var(--mnu-bg) !important;
+  border-color: var(--mnu-border) !important;
+  border-radius: var(--mnu-radius) !important;
+  box-shadow: var(--mnu-shadow) !important;
+  backdrop-filter: blur(18px) saturate(1.12);
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] > div:first-child {
+  height: 3px;
+  background: var(--mnu-bar) !important;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] > div[class*="bg-black/40"] {
+  background: var(--mnu-soft) !important;
+  border-color: var(--mnu-divider) !important;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] > div[class*="bg-black/40"] > button {
+  color: var(--mnu-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] > div[class*="bg-black/40"] > button:hover,
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] > div[class*="bg-black/40"] > button:has(> span[class*="inset-0"]) {
+  color: var(--mnu-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] > div[class*="bg-black/40"] > button > span[class*="inset-0"] {
+  background: var(--mnu-accent-soft) !important;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] > div[class*="bg-black/40"] > span[class*="bottom-0"] {
+  background: var(--mnu-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] > div[class*="bg-black/20"] {
+  background: var(--mnu-soft) !important;
+  border-color: var(--mnu-divider) !important;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] > div[class*="bg-black/20"] button {
+  color: var(--mnu-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] > div[class*="bg-black/20"] button:hover {
+  color: var(--mnu-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] div[class*="scrollbar-thin"] {
+  scrollbar-color: var(--mnu-scroll) var(--mnu-scroll-track);
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] div[class*="scrollbar-thin"]::-webkit-scrollbar {
+  width: 5px;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] div[class*="scrollbar-thin"]::-webkit-scrollbar-track {
+  background: var(--mnu-scroll-track);
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] div[class*="scrollbar-thin"]::-webkit-scrollbar-thumb {
+  background: var(--mnu-scroll);
+  border-radius: 4px;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] div[class*="scrollbar-thin"] > button {
+  color: var(--mnu-text) !important;
+  background: transparent;
+  border-bottom: 1px solid var(--mnu-divider);
+  transition: background-color .16s ease;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] div[class*="scrollbar-thin"] > button:last-child {
+  border-bottom: 0;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] div[class*="scrollbar-thin"] > button:hover {
+  background: var(--mnu-hover) !important;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] div[class*="scrollbar-thin"] > button:has(div[class*="size-2"][class*="bg-primary"]) {
+  background: var(--mnu-hover) !important;
+  box-shadow: inset 2px 0 0 var(--mnu-accent);
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] div[class*="scrollbar-thin"] img[alt="Notification"] {
+  border-radius: var(--mnu-img-radius);
+  outline: 1px solid var(--mnu-divider);
+  outline-offset: -1px;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] div[class*="scrollbar-thin"] > button p:first-child {
+  color: var(--mnu-text) !important;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] div[class*="scrollbar-thin"] > button p:last-child {
+  color: var(--mnu-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] div[class*="scrollbar-thin"] div[class*="size-2"] {
+  background: var(--mnu-accent) !important;
+  box-shadow: 0 0 8px var(--mnu-accent-soft);
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] div[class*="scrollbar-thin"] p[class*="text-gray-400"],
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] div[class*="scrollbar-thin"] p[class*="text-gray-500"] {
+  color: var(--mnu-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] > div[class*="border-t"] > button {
+  color: var(--mnu-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root header div[class*="top-[68px]"][class*="w-64"] > div[class*="border-t"] > button:hover {
+  color: var(--mnu-accent) !important;
+  background: var(--mnu-hover) !important;
+}
+
+html[data-bra-theme="ghibli"]:root header button[class*="p-2"][class*="relative"] > span[class*="bg-primary"] {
+  color: var(--mnu-badge-text) !important;
+  background: var(--mnu-accent) !important;
+  box-shadow: 0 0 0 2px var(--mnu-bg), 0 0 8px var(--mnu-accent-soft);
+}
+
+/* ------------------------------------------------------ anime detail page */
+
+html[data-bra-theme="ghibli"]:root {
+  --dt-panel: var(--srch-bg);
+  --dt-border: var(--srch-border);
+  --dt-border-soft: var(--srch-border-soft);
+  --dt-radius: var(--srch-radius);
+  --dt-inner: calc(var(--srch-radius) * .6);
+  --dt-shadow: var(--srch-shadow);
+  --dt-text: var(--srch-text);
+  --dt-muted: var(--mnu-muted);
+  --dt-faint: var(--srch-placeholder);
+  --dt-accent: var(--srch-accent);
+  --dt-accent-soft: var(--srch-accent-soft);
+  --dt-hover: var(--srch-row-hover);
+  --dt-chip-bg: var(--srch-chip-bg);
+  --dt-chip-border: var(--srch-chip-border);
+  --dt-chip-text: var(--srch-chip-text);
+  --dt-card: var(--srch-row-selected);
+  --dt-watch-bg: var(--primary);
+  --dt-watch-text: var(--primary-foreground);
+  --dt-poster-radius: calc(var(--srch-radius) * .7);
+}
+
+/* shell panels: the overview card and the facts rail */
+html[data-bra-theme="ghibli"]:root main div[class*="rounded-xl"][class*="bg-zinc-900/50"] {
+  color: var(--dt-text) !important;
+  background: var(--dt-panel) !important;
+  border-color: var(--dt-border) !important;
+  border-radius: var(--dt-radius) !important;
+  box-shadow: var(--dt-shadow), inset 0 2px 0 var(--dt-accent) !important;
+  backdrop-filter: blur(18px) saturate(1.1);
+}
+
+html[data-bra-theme="ghibli"]:root main div[class*="rounded-lg"][class*="bg-zinc-900/50"][class*="p-4"] {
+  color: var(--dt-text) !important;
+  background: var(--dt-panel) !important;
+  border-color: var(--dt-border) !important;
+  border-radius: var(--dt-radius) !important;
+  box-shadow: var(--dt-shadow) !important;
+  backdrop-filter: blur(18px) saturate(1.1);
+}
+
+/* hero */
+html[data-bra-theme="ghibli"]:root main img[alt="banner"] {
+  filter: blur(2px) brightness(.72) saturate(.9);
+}
+
+html[data-bra-theme="ghibli"]:root main h1 {
+  color: var(--dt-text) !important;
+  text-shadow: 0 2px 18px rgb(0 0 0 / .55);
+}
+
+html[data-bra-theme="ghibli"]:root main h2[data-anime-title] {
+  color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main p[class*="leading-6"][class*="font-light"] {
+  color: var(--dt-text) !important;
+  opacity: .92;
+}
+
+html[data-bra-theme="ghibli"]:root main .genre-tag {
+  color: var(--dt-accent) !important;
+  background: var(--dt-accent-soft) !important;
+  border: 1px solid var(--dt-chip-border);
+  border-radius: 999px;
+  transition: background-color .16s ease, color .16s ease, border-color .16s ease;
+}
+
+html[data-bra-theme="ghibli"]:root main .genre-tag:hover {
+  color: var(--dt-watch-text) !important;
+  background: var(--dt-accent) !important;
+  border-color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main div[class*="rounded-md"][class*="border-zinc-700"][class*="bg-zinc-800/30"] {
+  color: var(--dt-text) !important;
+  background: var(--dt-chip-bg) !important;
+  border-color: var(--dt-chip-border) !important;
+  border-radius: var(--dt-inner) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main img[class*="h-[350px]"][class*="w-[250px]"] {
+  border-radius: var(--dt-poster-radius) !important;
+  box-shadow: 0 18px 40px rgb(0 0 0 / .55), 0 0 0 1px var(--dt-border), 0 0 24px var(--dt-accent-soft);
+}
+
+/* action row */
+html[data-bra-theme="ghibli"]:root main .watch-now-btn {
+  color: var(--dt-watch-text) !important;
+  background: var(--dt-watch-bg) !important;
+  border-radius: var(--dt-inner) !important;
+  box-shadow: 0 6px 18px var(--dt-accent-soft);
+  transition: filter .16s ease, transform .16s ease;
+}
+
+html[data-bra-theme="ghibli"]:root main .watch-now-btn svg {
+  fill: var(--dt-watch-text) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .watch-now-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+html[data-bra-theme="ghibli"]:root main div[class*="h-9"][class*="items-stretch"][class*="border-zinc-700"] {
+  background: var(--dt-hover) !important;
+  border-color: var(--dt-border) !important;
+  border-radius: var(--dt-inner) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main div[class*="h-9"][class*="items-stretch"][class*="border-zinc-700"] button {
+  color: var(--dt-text) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main div[class*="h-9"][class*="items-stretch"][class*="border-zinc-700"] button:hover {
+  color: var(--dt-accent) !important;
+  background: var(--dt-hover) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main button[class*="h-9"][class*="border-zinc-700"] {
+  color: var(--dt-text) !important;
+  background: var(--dt-hover) !important;
+  border-color: var(--dt-border) !important;
+  border-radius: var(--dt-inner) !important;
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+}
+
+html[data-bra-theme="ghibli"]:root main button[class*="h-9"][class*="border-zinc-700"]:hover {
+  color: var(--dt-accent) !important;
+  background: var(--dt-hover) !important;
+  border-color: var(--dt-accent) !important;
+}
+
+/* facts rail */
+html[data-bra-theme="ghibli"]:root main div[class*="rounded-lg"][class*="bg-zinc-900/50"][class*="p-4"] p {
+  color: var(--dt-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main div[class*="rounded-lg"][class*="bg-zinc-900/50"][class*="p-4"] span[class*="text-sm"] {
+  color: var(--dt-text) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main div[class*="rounded-lg"][class*="bg-zinc-900/50"][class*="p-4"] div[class*="border-t"] {
+  border-color: var(--dt-border-soft) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main div[class*="rounded-lg"][class*="bg-zinc-900/50"][class*="p-4"] a[href*="anilist.co"],
+html[data-bra-theme="ghibli"]:root main div[class*="rounded-lg"][class*="bg-zinc-900/50"][class*="p-4"] a[href*="myanimelist.net"] {
+  color: var(--dt-muted) !important;
+  transition: color .16s ease;
+}
+
+html[data-bra-theme="ghibli"]:root main div[class*="rounded-lg"][class*="bg-zinc-900/50"][class*="p-4"] a[href*="anilist.co"]:hover,
+html[data-bra-theme="ghibli"]:root main div[class*="rounded-lg"][class*="bg-zinc-900/50"][class*="p-4"] a[href*="myanimelist.net"]:hover {
+  color: var(--dt-accent) !important;
+}
+
+/* tabs */
+html[data-bra-theme="ghibli"]:root main .detail-tabs {
+  background: transparent !important;
+  overflow: clip !important;
+  border-color: var(--dt-border) !important;
+  border-radius: calc(var(--dt-radius) - 1px) calc(var(--dt-radius) - 1px) 0 0 !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .detail-tabs button[role="tab"] {
+  color: var(--dt-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .detail-tabs button[role="tab"]:hover {
+  color: var(--dt-accent) !important;
+  background: var(--dt-hover) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .detail-tabs button[role="tab"][aria-selected="true"] {
+  color: var(--dt-accent) !important;
+  background: var(--dt-accent-soft) !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .detail-tabs button[role="tab"][aria-selected="true"]:first-child {
+  border-top-left-radius: var(--dt-radius) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .detail-tabs button[role="tab"][aria-selected="true"]:last-child {
+  border-top-right-radius: var(--dt-radius) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .detail-tab-indicator {
+  display: none !important;
+}
+
+/* overview copy and chips */
+html[data-bra-theme="ghibli"]:root main .detail-panel h2 {
+  color: var(--dt-text) !important;
+  border-left: 2px solid var(--dt-accent);
+  padding-left: 8px;
+}
+
+html[data-bra-theme="ghibli"]:root main .detail-panel h3 {
+  color: var(--dt-text) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .detail-panel span[class*="bg-zinc-800/50"][class*="px-2"][class*="py-1"] {
+  color: var(--dt-muted) !important;
+  background: var(--dt-chip-bg) !important;
+  border: 1px solid var(--dt-border-soft);
+  border-radius: var(--dt-inner) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .detail-panel a[href*="/search?studio="] {
+  color: var(--dt-text) !important;
+  background: var(--dt-chip-bg) !important;
+  border: 1px solid var(--dt-border-soft);
+  border-radius: var(--dt-inner) !important;
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+}
+
+html[data-bra-theme="ghibli"]:root main .detail-panel a[href*="/search?studio="]:hover {
+  color: var(--dt-accent) !important;
+  background: var(--dt-hover) !important;
+  border-color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .detail-panel a[href*="/search?tag="] {
+  color: var(--dt-text) !important;
+  background: var(--dt-chip-bg) !important;
+  border: 1px solid var(--dt-border-soft);
+  border-radius: var(--dt-inner) !important;
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+}
+
+html[data-bra-theme="ghibli"]:root main .detail-panel a[href*="/search?tag="] span {
+  color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .detail-panel a[href*="/search?tag="]:hover {
+  color: var(--dt-accent) !important;
+  background: var(--dt-hover) !important;
+  border-color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .detail-panel button[class*="text-zinc-500"] {
+  color: var(--dt-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .detail-panel button[class*="text-zinc-500"]:hover {
+  color: var(--dt-accent) !important;
+}
+
+/* stats cards */
+html[data-bra-theme="ghibli"]:root main .detail-panel div[class*="rounded-lg"][class*="bg-zinc-800/50"][class*="p-3"] {
+  background: var(--dt-card) !important;
+  border: 1px solid var(--dt-border-soft);
+  border-radius: var(--dt-inner) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .detail-panel div[class*="rounded-lg"][class*="bg-zinc-800/50"][class*="p-3"] span[class*="text-xs"] {
+  color: var(--dt-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .detail-panel div[class*="rounded-lg"][class*="bg-zinc-800/50"][class*="p-3"] span[class*="text-xl"] {
+  color: var(--dt-accent) !important;
+}
+
+/* cast rows */
+html[data-bra-theme="ghibli"]:root main .cast-row {
+  background: var(--dt-card) !important;
+  border-color: var(--dt-border) !important;
+  border-radius: var(--dt-inner) !important;
+  transition: background-color .16s ease, border-color .16s ease;
+}
+
+html[data-bra-theme="ghibli"]:root main .cast-row:hover {
+  background: var(--dt-hover) !important;
+  border-color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .cast-row p {
+  color: var(--dt-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .cast-row span,
+html[data-bra-theme="ghibli"]:root main .cast-row h4 {
+  color: var(--dt-text) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .detail-panel button[class*="text-primary"] {
+  color: var(--dt-accent) !important;
+}
+
+/* discussions */
+html[data-bra-theme="ghibli"]:root  .disc-deck a {
+  background: var(--dt-card) !important;
+  border: 1px solid var(--dt-border-soft);
+  border-radius: var(--dt-inner) !important;
+  transition: background-color .16s ease, border-color .16s ease;
+}
+
+html[data-bra-theme="ghibli"]:root  .disc-deck a:hover {
+  background: var(--dt-hover) !important;
+  border-color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root  .disc-deck a span[class*="text-zinc-200"],
+html[data-bra-theme="ghibli"]:root  .disc-deck a span[class*="text-sm"] {
+  color: var(--dt-text) !important;
+}
+
+html[data-bra-theme="ghibli"]:root  .disc-deck a span[class*="text-zinc-500"],
+html[data-bra-theme="ghibli"]:root  .disc-deck a span[class*="text-xs"] {
+  color: var(--dt-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root  .disc-tag {
+  color: var(--dt-accent) !important;
+  background: var(--dt-accent-soft) !important;
+}
+
+html[data-bra-theme="ghibli"]:root  a[href*="/community?discuss="] {
+  color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root  a[href*="/community?discuss="]:hover {
+  color: var(--dt-text) !important;
+}
+
+/* related seasons rail */
+html[data-bra-theme="ghibli"]:root div[class*="mt-6"][class*="border-t"][class*="pt-6"] {
+  border-color: var(--dt-border) !important;
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="mt-6"][class*="border-t"][class*="pt-6"] h3 {
+  color: var(--dt-text) !important;
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="mt-6"][class*="border-t"][class*="pt-6"] h3 svg {
+  color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root div[class*="mt-6"][class*="border-t"][class*="pt-6"] span[class*="text-zinc-500"] {
+  color: var(--dt-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root a[class*="h-[80px]"][class*="rounded-[10px]"] {
+  border-color: var(--dt-border) !important;
+  border-radius: var(--dt-inner) !important;
+}
+
+html[data-bra-theme="ghibli"]:root  a.active-season-card {
+  border-color: var(--dt-accent) !important;
+  box-shadow: 0 0 20px var(--dt-accent-soft) !important;
+}
+
+html[data-bra-theme="ghibli"]:root a[class*="h-[80px]"][class*="rounded-[10px]"]:hover {
+  border-color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root a[class*="h-[80px]"] span[class*="text-primary"] {
+  color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root a[class*="h-[80px]"] h4 {
+  color: var(--dt-text) !important;
+}
+
+html[data-bra-theme="ghibli"]:root a[class*="h-[80px]"] div[class*="text-[9px]"] {
+  color: var(--dt-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root a[class*="h-[80px]"] div[style*="radial-gradient"] {
+  background-image: radial-gradient(circle, var(--dt-accent-soft) 1.2px, transparent 1.2px) !important;
+}
+
+html[data-bra-theme="ghibli"]:root [data-slot="carousel"] button {
+  color: var(--dt-text) !important;
+  background: var(--dt-card) !important;
+  border-color: var(--dt-border) !important;
+}
+
+html[data-bra-theme="ghibli"]:root [data-slot="carousel"] button:hover {
+  color: var(--dt-accent) !important;
+  border-color: var(--dt-accent) !important;
+}
+
+/* ------------------------------------------------------ anime watch page (player excluded) */
+
+/* breadcrumb and title */
+html[data-bra-theme="ghibli"]:root main nav[aria-label="Breadcrumb"] {
+  color: var(--dt-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main nav[aria-label="Breadcrumb"] a {
+  color: var(--dt-muted) !important;
+  transition: color .16s ease;
+}
+
+html[data-bra-theme="ghibli"]:root main nav[aria-label="Breadcrumb"] a:hover {
+  color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main h1 {
+  color: var(--dt-text) !important;
+}
+
+/* report banner and watch toolbar */
+html[data-bra-theme="ghibli"]:root main div[class*="bg-primary/30"][class*="rounded-md"] {
+  color: var(--dt-text) !important;
+  background: var(--dt-accent-soft) !important;
+  border: 1px solid var(--dt-chip-border);
+  border-radius: var(--dt-inner) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .tb-pill {
+  color: var(--dt-text) !important;
+  background: var(--dt-card) !important;
+  border: 1px solid var(--dt-border-soft);
+  border-radius: var(--dt-inner) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .tb-pill span[class*="text-primary"] {
+  color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .tb-pill span[class*="text-muted-foreground"] {
+  color: var(--dt-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .tb-btn {
+  color: var(--dt-muted) !important;
+  background: var(--dt-card) !important;
+  border: 1px solid var(--dt-border-soft);
+  border-radius: var(--dt-inner) !important;
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+}
+
+html[data-bra-theme="ghibli"]:root main .tb-btn:hover {
+  color: var(--dt-accent) !important;
+  background: var(--dt-hover) !important;
+  border-color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .tb-btn[class*="text-primary"] {
+  color: var(--dt-watch-text) !important;
+  background: var(--dt-accent) !important;
+  border-color: var(--dt-accent) !important;
+  box-shadow: 0 0 12px var(--dt-accent-soft);
+}
+
+html[data-bra-theme="ghibli"]:root main .tb-btn[class*="text-primary"] svg {
+  color: var(--dt-watch-text) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .tb-btn[class*="text-primary"]:hover {
+  color: var(--dt-watch-text) !important;
+  background: var(--dt-accent) !important;
+  border-color: var(--dt-accent) !important;
+}
+
+/* server selector */
+html[data-bra-theme="ghibli"]:root main .watch-servers-enter div[class*="bg-card-background"] {
+  background: var(--dt-card) !important;
+  border: 1px solid var(--dt-border-soft);
+  border-radius: var(--dt-inner) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .watch-servers-enter span[class*="text-zinc-400"],
+html[data-bra-theme="ghibli"]:root main .watch-servers-enter span[class*="text-zinc-500"] {
+  color: var(--dt-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .watch-servers-enter .server-btn-enhanced {
+  color: var(--dt-muted) !important;
+  background: var(--dt-hover) !important;
+  border-color: var(--dt-border-soft) !important;
+  border-radius: var(--dt-inner) !important;
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+}
+
+html[data-bra-theme="ghibli"]:root main .watch-servers-enter .server-btn-enhanced[class*="bg-primary"] {
+  color: var(--dt-watch-text) !important;
+  background: var(--dt-accent) !important;
+  border-color: var(--dt-accent) !important;
+  box-shadow: 0 0 12px var(--dt-accent-soft);
+}
+
+html[data-bra-theme="ghibli"]:root main .watch-servers-enter .server-btn-enhanced:hover {
+  color: var(--dt-accent) !important;
+  border-color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .watch-servers-enter .server-btn-enhanced[class*="bg-primary"]:hover {
+  color: var(--dt-watch-text) !important;
+}
+
+/* episode rail header, search and filters */
+html[data-bra-theme="ghibli"]:root main input[placeholder*="Search episodes"] {
+  color: var(--dt-text) !important;
+  background: var(--dt-card) !important;
+  border-color: var(--dt-border-soft) !important;
+  border-radius: var(--dt-inner) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main input[placeholder*="Search episodes"]::placeholder {
+  color: var(--dt-faint) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main input[placeholder*="Search episodes"]:focus {
+  border-color: var(--dt-accent) !important;
+  box-shadow: 0 0 0 2px var(--dt-accent-soft);
+}
+
+html[data-bra-theme="ghibli"]:root main div[class*="border-zinc-700/60"][class*="bg-zinc-800/40"] {
+  background: var(--dt-card) !important;
+  border-color: var(--dt-border) !important;
+  border-radius: var(--dt-inner) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main div[class*="border-zinc-700/60"][class*="bg-zinc-800/40"] button {
+  color: var(--dt-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main div[class*="border-zinc-700/60"][class*="bg-zinc-800/40"] button[class*="bg-white/10"] {
+  color: var(--dt-accent) !important;
+  background: var(--dt-accent-soft) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main button[aria-label*="episode view"] {
+  color: var(--dt-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main button[aria-label*="episode view"]:hover {
+  color: var(--dt-accent) !important;
+}
+
+/* episode cards */
+html[data-bra-theme="ghibli"]:root main .ep-card {
+  color: var(--dt-text) !important;
+  background: var(--dt-card) !important;
+  border: 1px solid var(--dt-border-soft) !important;
+  border-radius: var(--dt-inner) !important;
+  overflow: hidden;
+  transition: background-color .16s ease, border-color .16s ease;
+}
+
+html[data-bra-theme="ghibli"]:root main .ep-card:hover {
+  background: var(--dt-hover) !important;
+  border-color: var(--dt-border) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .ep-card.is-playing {
+  background: var(--dt-card) !important;
+  border-color: var(--dt-accent) !important;
+  box-shadow: inset 3px 0 0 var(--dt-accent), 0 0 16px var(--dt-accent-soft);
+}
+
+html[data-bra-theme="ghibli"]:root main .ep-scrim {
+  background: linear-gradient(90deg, var(--dt-accent-soft), transparent 65%) !important;
+  opacity: .55;
+}
+
+html[data-bra-theme="ghibli"]:root main .ep-arc,
+html[data-bra-theme="ghibli"]:root main .ep-notch {
+  background: var(--dt-accent-soft) !important;
+  border-color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .ep-thumb {
+  border-radius: var(--dt-inner) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .ep-play-chip {
+  color: var(--dt-watch-text) !important;
+  background: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .ep-title {
+  color: var(--dt-text) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .ep-title-num {
+  color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .ep-desc {
+  color: var(--dt-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .ep-aired {
+  color: var(--dt-faint) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .ep-tag {
+  color: var(--dt-accent) !important;
+  background: var(--dt-accent-soft) !important;
+  border: 1px solid var(--dt-chip-border);
+}
+
+html[data-bra-theme="ghibli"]:root main .ep-tag.sub,
+html[data-bra-theme="ghibli"]:root main .ep-tag.dub {
+  color: var(--dt-chip-text) !important;
+  background: var(--dt-chip-bg) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .ep-card.is-playing .ep-title {
+  color: var(--dt-text) !important;
+}
+
+/* about anime */
+html[data-bra-theme="ghibli"]:root main .watch-info-enter > div[class*="bg-zinc-900/40"] {
+  background: var(--dt-card) !important;
+  border-color: var(--dt-border) !important;
+  border-radius: var(--dt-radius) !important;
+  box-shadow: var(--dt-shadow) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .watch-info-enter h2,
+html[data-bra-theme="ghibli"]:root main .watch-info-enter h3 {
+  color: var(--dt-text) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .watch-info-enter p {
+  color: var(--dt-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .watch-info-enter img {
+  border-radius: var(--dt-poster-radius) !important;
+  outline: 1px solid var(--dt-border);
+  outline-offset: -1px;
+}
+
+/* rating */
+html[data-bra-theme="ghibli"]:root main .anime-rating .ar-tag {
+  color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .anime-rating.is-rated .ar-tag {
+  color: var(--primary-foreground) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .anime-rating .ar-caption,
+html[data-bra-theme="ghibli"]:root main .anime-rating .ar-votes {
+  color: var(--dt-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .anime-rating .ar-avg {
+  color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .anime-rating .ar-star svg {
+  color: var(--dt-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .anime-rating .ar-arc,
+html[data-bra-theme="ghibli"]:root main .anime-rating .ar-dots {
+  color: var(--dt-accent-soft) !important;
+}
+
+/* season cards */
+html[data-bra-theme="ghibli"]:root main .active-season-card {
+  border-color: var(--dt-accent) !important;
+  box-shadow: 0 0 16px var(--dt-accent-soft) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main a[class*="h-[75px]"] {
+  border-color: var(--dt-border) !important;
+  border-radius: var(--dt-inner) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main a[class*="h-[75px]"] span[class*="text-primary"] {
+  color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main a[class*="h-[75px]"] h3,
+html[data-bra-theme="ghibli"]:root main a[class*="h-[75px]"] h4 {
+  color: var(--dt-text) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main a[class*="h-[75px]"] div[class*="text-[9px]"] {
+  color: var(--dt-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main a[class*="h-[75px]"] div[style*="radial-gradient"] {
+  background-image: radial-gradient(circle, var(--dt-accent-soft) 1.2px, transparent 1.2px) !important;
+}
+
+/* watch page: view details, related/recommendation cards */
+html[data-bra-theme="ghibli"]:root main a[class*="watch-info-extra"] {
+  color: var(--dt-muted) !important;
+  background: var(--dt-hover) !important;
+  border-color: var(--dt-border) !important;
+  border-radius: var(--dt-inner) !important;
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+}
+
+html[data-bra-theme="ghibli"]:root main a[class*="watch-info-extra"]:hover {
+  color: var(--dt-accent) !important;
+  background: var(--dt-card) !important;
+  border-color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .scrollbar-hide > div:first-child span[class*="bg-white"] {
+  background: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .scrollbar-hide > div:first-child h2 {
+  color: var(--dt-text) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .scrollbar-hide a > div[class*="bg-card-background"] {
+  background: var(--dt-card) !important;
+  border: 1px solid var(--dt-border-soft);
+  border-radius: var(--dt-inner) !important;
+  transition: background-color .16s ease, border-color .16s ease;
+}
+
+html[data-bra-theme="ghibli"]:root main .scrollbar-hide a > div[class*="bg-card-background"]:hover {
+  background: var(--dt-hover) !important;
+  border-color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .scrollbar-hide a p[data-anime-title] {
+  color: var(--dt-text) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .scrollbar-hide a p[data-anime-title][class*="text-primary"] {
+  color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .scrollbar-hide a p[class*="text-[10px]"],
+html[data-bra-theme="ghibli"]:root main .scrollbar-hide a p[class*="text-xs"] {
+  color: var(--dt-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .scrollbar-hide a span[class*="text-primary"] {
+  color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .scrollbar-hide a svg[class*="text-yellow"] {
+  color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .scrollbar-hide img {
+  border-radius: var(--dt-inner);
+}
+
+/* comments */
+html[data-bra-theme="ghibli"]:root main div[class*="pb-20"][class*="md:pb-0"] > div:first-child {
+  background: var(--dt-card) !important;
+  border-color: var(--dt-border) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main div[class*="pb-20"][class*="md:pb-0"] > div:first-child h2 {
+  color: var(--dt-text) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main div[class*="pb-20"][class*="md:pb-0"] > div:first-child span[class*="bg-primary"] {
+  color: var(--dt-watch-text) !important;
+  background: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main div[class*="pb-20"][class*="md:pb-0"] > div:first-child button[class*="bg-primary"] {
+  color: var(--dt-watch-text) !important;
+  background: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main div[class*="pb-20"][class*="md:pb-0"] > div:first-child button:not([class*="bg-primary"]) {
+  color: var(--dt-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main div[class*="pb-20"][class*="md:pb-0"] > div:first-child button:not([class*="bg-primary"]):hover {
+  color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main div[class*="pb-20"][class*="md:pb-0"] textarea {
+  color: var(--dt-text) !important;
+  background: var(--dt-card) !important;
+  border-color: var(--dt-border-soft) !important;
+  border-radius: var(--dt-inner) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main div[class*="pb-20"][class*="md:pb-0"] textarea::placeholder {
+  color: var(--dt-faint) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main div[class*="pb-20"][class*="md:pb-0"] textarea:focus {
+  border-color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main div[class*="pb-20"][class*="md:pb-0"] a[href="/guidelines"] {
+  color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .comment-container {
+  color: var(--dt-text) !important;
+  background: var(--dt-card) !important;
+  border: 1px solid var(--dt-border-soft);
+  border-radius: var(--dt-inner) !important;
+  padding: 10px 12px;
+}
+
+html[data-bra-theme="ghibli"]:root main .comment-container:hover {
+  border-color: var(--dt-border) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .comment-container p {
+  color: var(--dt-text) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .comment-container span[class*="text-zinc-"] {
+  color: var(--dt-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .comment-container a[href^="/@"] {
+  color: var(--dt-text) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .comment-container a[href^="/@"]:hover {
+  color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .comment-container button {
+  color: var(--dt-muted) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .comment-container button:hover {
+  color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .custom-scrollbar {
+  scrollbar-color: var(--dt-accent) transparent;
+}
+
+html[data-bra-theme="ghibli"]:root main .custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+
+html[data-bra-theme="ghibli"]:root main .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--dt-accent);
+  border-radius: 4px;
+}
+
+/* watch page: episode-number grid shape and states */
+html[data-bra-theme="ghibli"]:root main .grid-ep-hover {
+  color: var(--dt-muted) !important;
+  background: var(--dt-card) !important;
+  border: 1px solid var(--dt-border-soft) !important;
+  border-radius: 50% !important;
+  clip-path: none !important;
+  aspect-ratio: 1 / 1;
+  height: auto !important;
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+}
+
+html[data-bra-theme="ghibli"]:root main .grid-ep-hover:hover {
+  color: var(--dt-text) !important;
+  background: var(--dt-hover) !important;
+  border-color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .grid-ep-hover[class*="amber"]:not(.episode-playing) {
+  color: var(--dt-accent) !important;
+  background: var(--dt-accent-soft) !important;
+  border-color: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main .grid-ep-hover.episode-playing {
+  color: var(--dt-watch-text) !important;
+  background: var(--dt-accent) !important;
+  border-color: var(--dt-accent) !important;
+  border-radius: 50% !important;
+  clip-path: none !important;
+  box-shadow: 0 0 12px var(--dt-accent-soft);
+}
+
+
+html[data-bra-theme="ghibli"]:root main .grid-ep-hover > div[class*="top-0"][class*="left-0"],
+html[data-bra-theme="ghibli"]:root main .grid-ep-hover > div[class*="bottom-0"][class*="right-0"] {
+  display: none !important;
+}
+html[data-bra-theme="ghibli"]:root main span[class*="bg-amber"] {
+  background: var(--dt-accent) !important;
+}
+
+html[data-bra-theme="ghibli"]:root main span[class*="text-amber"] {
+  color: var(--dt-accent) !important;
+}
+
+/* full-viewport FX filters can tile over a paused video in the watch iframe */
+html[data-bra-theme="ghibli"]:has(iframe#video-player) #bra-theme-fx,
+html[data-bra-theme="ghibli"]:has(iframe#video-player) #bra-theme-fx * {
+  filter: none !important;
 }

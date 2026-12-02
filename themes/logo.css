@@ -1,0 +1,79 @@
+/* ============================================================================
+   Better Re:ANIME — header logo chrome (shared)
+
+   The site's wordmark is one image: lime accents, white letterforms, nothing
+   else. A skin recolours it by naming colours, and themes/apply.js repaints the
+   artwork in them — white pixels untouched, accent pixels replaced, once per
+   theme and cached.
+
+   That repaint is deliberately not a CSS filter. `filter: url(#…)` on the
+   artwork softens it (Chrome rasterises the filtered subtree and resamples the
+   buffer) and, worse, makes the site's own group-hover zoom step, because the
+   zoom is scaling that buffer instead of the image. Plain pixels scale the way
+   the themes with bundled artwork scale, and those were the smooth ones.
+
+   What animates on hover is therefore only:
+     · opacity — the pre-coloured hover copy fading in over the rest copy
+     · filter  — the drop-shadow bloom changing colour
+
+   The hover copy is an <img> that copies the real image's class list, so it
+   scales with it on the same frames; see syncVeil() in themes/apply.js.
+
+   A skin declares:
+     --bra-logo-ink        accent at rest          (read by apply.js)
+     --bra-logo-ink-hot    accent while hovered    (read by apply.js)
+     --bra-logo-glow       bloom at rest
+     --bra-logo-glow-hot   bloom while hovered
+   ========================================================================== */
+
+html[data-bra-theme] header a[href="/home"] picture,
+html[data-bra-theme] header a[href$="/home"] picture {
+  position: relative;
+  filter: drop-shadow(0 0 8px var(--bra-logo-glow, transparent));
+  transition: filter .34s ease;
+}
+
+/* The hover copy. Its size is the wrapper's, not the site's own h-/w- classes,
+   and it never takes a click. */
+html[data-bra-theme] .bra-logo-hot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s ease;
+}
+
+html[data-bra-theme] header a[href="/home"]:hover .bra-logo-hot,
+html[data-bra-theme] header a[href$="/home"]:hover .bra-logo-hot,
+html[data-bra-theme] header a[href="/home"]:focus-visible .bra-logo-hot,
+html[data-bra-theme] header a[href$="/home"]:focus-visible .bra-logo-hot {
+  opacity: 1;
+}
+
+/* The bloom colour is the only thing the hover state has to reach out to
+   <html> for: the filter lives on the wrapper, and the wrapper cannot see the
+   link's :hover on its own. */
+html[data-bra-theme]:has(header a[href="/home"]:hover),
+html[data-bra-theme]:has(header a[href$="/home"]:hover),
+html[data-bra-theme]:has(header a[href="/home"]:focus-visible),
+html[data-bra-theme]:has(header a[href$="/home"]:focus-visible) {
+  --bra-logo-glow: var(--bra-logo-glow-hot, transparent);
+}
+
+/* Animations off: the copy still appears, it just does not fade or bloom. */
+html[data-bra-anim="off"] .bra-logo-hot { transition: none; }
+
+html[data-bra-anim="off"] header a[href="/home"] picture,
+html[data-bra-anim="off"] header a[href$="/home"] picture { transition: none; }
+
+/* Animations on: Windows' "Animation effects" switch is what browsers read for
+   prefers-reduced-motion, and the popup's switch — not the OS — decides here,
+   so the eases come back explicitly. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-bra-anim="on"] .bra-logo-hot { transition: opacity .3s ease !important; }
+  html[data-bra-anim="on"] header a[href="/home"] picture,
+  html[data-bra-anim="on"] header a[href$="/home"] picture { transition: filter .34s ease !important; }
+}

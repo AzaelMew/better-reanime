@@ -12,7 +12,16 @@
  *                 theme's particle/decor layer from FX below.
  *
  * Adding a theme = one entry in lib/theme.js, one themes/<id>.css and (if it
- * has a particle layer) one markup string in FX.
+ * has a particle layer) one markup string in FX. A theme that recolours the
+ * site's wordmark also needs its id in LOGO_TINT and its colours in its
+ * stylesheet; themes/logo.css and the paint functions below have that story.
+ *
+ * `animations: 'on'` puts data-bra-anim="on" on <html> (and 'off' puts "off"),
+ * which is what every motion rule in the skins keys off. The extension never
+ * asks the browser for prefers-reduced-motion: that flag follows Windows'
+ * "Animation effects" switch, so a machine with it off used to lose every
+ * petal, bat and hover ease while the popup said "Follow system". One stored
+ * switch now decides, and it decides the same way on every machine.
  */
 (() => {
   if (window.top !== window) return;
@@ -29,9 +38,12 @@
   const LINK_ID = 'bra-theme-css';
   const FX_ID = 'bra-theme-fx';
   const CACHE_KEY = 'bra_theme_cache';
+  const ANIM_CACHE_KEY = 'bra_anim_cache';
+  const ANIM_ATTR = 'data-bra-anim';
   const OUR_CLASSES = ['xmas', 'xmas-arrive', 'xmas-swap', 'xf-caps'];
 
   let theme = 'default';
+  let anim = 'on';
 
   /* ------------------------------------------------------------------ markup */
 
@@ -113,6 +125,108 @@
     halloween: 'logo-halloween-480.webp'
   };
 
+  /* Themes that repaint the site's own wordmark. Their stylesheet declares
+   * --bra-logo-ink / --bra-logo-ink-hot / --bra-logo-glow / --bra-logo-glow-hot
+   * and themes/logo.css handles the hover layer; the bundled logos above keep
+   * artwork of their own and only take a glow. */
+  const LOGO_TINT = new Set(['sakura', 'matsuri', 'momiji', 'hatsumode', 'cyberpunk', 'manga', 'ghibli']);
+
+  const LOGO_CSS_ID = 'bra-logo-css';
+  const VEIL_CLASS = 'bra-logo-hot';
+
+  /* ------------------------------------------------------------ logo paint */
+
+  /* The skins recolour the wordmark by *repainting* it, not by filtering it.
+   *
+   * A `filter: url(#…)` on the artwork was the first attempt and it read wrong
+   * in motion: Chrome rasterises a filtered subtree and then resamples that
+   * bitmap, so the accent looked soft at rest (measured: ~16% less edge
+   * contrast) and the site's own group-hover zoom visibly stepped, because the
+   * zoom was scaling a cached filter buffer instead of the artwork.
+   *
+   * So the accent is painted into a copy of the image once per theme — white
+   * pixels untouched, accent pixels replaced — and the hover state is a second
+   * copy that fades in. Nothing filters the artwork, nothing animates but
+   * opacity and the glow, which is exactly the profile the themes that bundle
+   * their own logo have, and those were the ones that already looked smooth.
+   *
+   * The accent mask is one expression: lime is rgb(202 255 9) and has almost
+   * no blue, the letterforms are pure white and have all of it, so
+   * `1.038 - 1.08 * blue` is 1 on the accent, 0 on the letters and fractional
+   * on the antialiased rim between them. */
+
+  const artBase = new Map();    // url -> Promise<HTMLCanvasElement|null>
+  const artPainted = new Map(); // url|ink|hot -> Promise<{rest, hot}|null>
+
+  const rgbOf = (value) => {
+    const probe = document.createElement('span');
+    probe.style.cssText = 'position:absolute;left:-9999px;top:0;width:0;height:0';
+    probe.style.color = value;
+    document.documentElement.appendChild(probe);
+    const out = getComputedStyle(probe).color;
+    probe.remove();
+    const n = (out.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+    return n.length === 3 ? n : null;
+  };
+
+  function loadArt(url) {
+    if (!url) return Promise.resolve(null);
+    if (artBase.has(url)) return artBase.get(url);
+    const p = new Promise((resolve) => {
+      const im = new Image();
+      im.onload = () => {
+        try {
+          const c = document.createElement('canvas');
+          c.width = im.naturalWidth;
+          c.height = im.naturalHeight;
+          if (!c.width || !c.height) { resolve(null); return; }
+          c.getContext('2d', { willReadFrequently: true }).drawImage(im, 0, 0);
+          c.getContext('2d').getImageData(0, 0, 1, 1); // throws when tainted
+          resolve(c);
+        } catch { resolve(null); }
+      };
+      im.onerror = () => resolve(null);
+      im.src = url;
+    });
+    artBase.set(url, p);
+    return p;
+  }
+
+  function paintArt(src, ink, hot) {
+    const key = `${src}|${ink}|${hot}`;
+    if (artPainted.has(key)) return artPainted.get(key);
+    const p = loadArt(src).then((base) => {
+      if (!base) return null;
+      const ctx = base.getContext('2d', { willReadFrequently: true });
+      const baseData = ctx.getImageData(0, 0, base.width, base.height);
+      const paint = (rgb) => {
+        const out = new ImageData(base.width, base.height);
+        const s = baseData.data;
+        const d = out.data;
+        for (let i = 0; i < s.length; i += 4) {
+          d[i] = s[i]; d[i + 1] = s[i + 1]; d[i + 2] = s[i + 2]; d[i + 3] = s[i + 3];
+          if (!s[i + 3]) continue;
+          let m = 1.038 - 1.08 * (s[i + 2] / 255);
+          if (m <= 0) continue;
+          if (m > 1) m = 1;
+          d[i]     = s[i]     + (rgb[0] - s[i])     * m;
+          d[i + 1] = s[i + 1] + (rgb[1] - s[i + 1]) * m;
+          d[i + 2] = s[i + 2] + (rgb[2] - s[i + 2]) * m;
+        }
+        const c = document.createElement('canvas');
+        c.width = base.width;
+        c.height = base.height;
+        c.getContext('2d').putImageData(out, 0, 0);
+        return c.toDataURL('image/webp', 0.95);
+      };
+      return { rest: paint(ink), hot: paint(hot) };
+    });
+    /* keep the cache small: every entry is two encoded copies of the artwork */
+    if (artPainted.size > 10) artPainted.delete(artPainted.keys().next().value);
+    artPainted.set(key, p);
+    return p;
+  }
+
   /* The particle engine is pulled in by `@import url("fx.css")` at the top of
    * each theme file. That is one request and keeps the theme files readable,
    * but if a future CSP ever blocks @import from an extension stylesheet the
@@ -162,11 +276,68 @@
     document.documentElement.appendChild(node);
   }
 
+  /* Only the hover layer's stylesheet is needed now; the artwork itself is
+   * recoloured in JS, so there is no filter in the document to keep alive. */
+  function ensureLogoCss() {
+    if (!LOGO_TINT.has(theme)) return;
+    let href = '';
+    try { href = chrome.runtime.getURL('themes/logo.css'); } catch { return; }
+    const existing = document.getElementById(LOGO_CSS_ID);
+    if (existing && existing.getAttribute('href') === href) return;
+    if (existing) existing.remove();
+    const link = document.createElement('link');
+    link.id = LOGO_CSS_ID;
+    link.rel = 'stylesheet';
+    link.type = 'text/css';
+    link.href = href;
+    (document.head || document.documentElement).appendChild(link);
+  }
+
+  /* Leaving a tinting theme for one that brings its own artwork (or for the
+   * site's default) has to put the original image back and take the hover layer
+   * with it, or the next skin inherits a wordmark painted in the last theme's
+   * colour. */
+  function dropLogoTint() {
+    const css = document.getElementById(LOGO_CSS_ID);
+    if (css) css.remove();
+    for (const veil of document.querySelectorAll('.' + VEIL_CLASS)) veil.remove();
+  }
+
+  /* The attribute is always written, "on" or "off", so the skins never have to
+   * distinguish "the user turned animations off" from "the attribute is
+   * missing" — and no CSS anywhere asks the OS. */
+  function applyAnim(value) {
+    anim = BRA.normalizeAnim(value);
+    const root = document.documentElement;
+    if (root && root.getAttribute(ANIM_ATTR) !== anim) root.setAttribute(ANIM_ATTR, anim);
+    try { localStorage.setItem(ANIM_CACHE_KEY, anim); } catch {}
+  }
+
+  /* Hand the header logo back exactly as the site drew it: the real src, no
+   * hover copy. Needed whenever the extension stops painting — the image itself
+   * carries the theme's colours after a repaint, so dropping the stylesheet is
+   * not enough. */
+  function restoreLogo() {
+    const els = headerLogo();
+    if (!els) return;
+    const { img, source } = els;
+    syncVeil(img, '');
+    if (img.dataset.braLogoOriginal === undefined) return;
+    const origSrc = img.dataset.braLogoOriginal;
+    const origSet = source ? source.dataset.braLogoOriginal : '';
+    if (source && origSet && source.getAttribute('srcset') !== origSet) source.setAttribute('srcset', origSet);
+    if (origSrc && img.getAttribute('src') !== origSrc) img.setAttribute('src', origSrc);
+    delete img.dataset.braLogoArt;
+    delete img.dataset.braLogo;
+  }
+
   function dropOurStuff() {
     const link = document.getElementById(LINK_ID);
     if (link) link.remove();
     const fxBase = document.getElementById('bra-fx-css');
     if (fxBase) fxBase.remove();
+    restoreLogo();
+    dropLogoTint();
     const fx = document.getElementById(FX_ID);
     if (fx) fx.remove();
     const root = document.documentElement;
@@ -221,30 +392,92 @@
     try { return chrome.runtime.getURL('themes/img/' + file); } catch { return ''; }
   }
 
+  /* The hover layer: a second, pre-coloured copy of the same image laid over
+   * the real one. It copies the original <img>'s class list, so whatever the
+   * site does to that image on hover — reanime.cz lifts it with
+   * group-hover:scale-102 — happens to this copy in the same frame, with the
+   * same duration and easing. That is why it cannot slide out of register the
+   * way a fixed overlay did. */
+  function syncVeil(img, hotUrl) {
+    const picture = img.closest('picture');
+    if (!picture) return;
+    let veil = picture.querySelector('.' + VEIL_CLASS);
+    if (!hotUrl) {
+      if (veil) veil.remove();
+      return;
+    }
+    if (!veil) {
+      veil = document.createElement('img');
+      veil.className = `${VEIL_CLASS} ${img.className}`;
+      veil.alt = '';
+      veil.decoding = 'async';
+      veil.setAttribute('aria-hidden', 'true');
+      picture.appendChild(veil);
+    }
+    if (veil.getAttribute('src') !== hotUrl) veil.setAttribute('src', hotUrl);
+  }
+
   function syncLogo(id) {
     const els = headerLogo();
     if (!els) return;
     const { img, source } = els;
 
     if (img.dataset.braLogoOriginal === undefined) {
-      img.dataset.braLogoOriginal = img.getAttribute('src') || '';
+      img.dataset.braLogoOriginal = img.currentSrc || img.getAttribute('src') || '';
       if (source) source.dataset.braLogoOriginal = source.getAttribute('srcset') || '';
     }
     const origSrc = img.dataset.braLogoOriginal;
     const origSet = source ? source.dataset.braLogoOriginal : '';
 
-    const file = LOGO[id] || '';
-    const url = file ? logoUrl(file) : '';
-
-    if (url) {
+    const apply = (url) => {
       if (source && source.getAttribute('srcset') !== url) source.setAttribute('srcset', url);
       if (img.getAttribute('src') !== url) img.setAttribute('src', url);
+    };
+
+    const file = LOGO[id] || '';
+    const url = file ? logoUrl(file) : '';
+    if (url) {
+      apply(url);
       img.dataset.braLogo = id;
-    } else {
-      if (source && origSet && source.getAttribute('srcset') !== origSet) source.setAttribute('srcset', origSet);
-      if (origSrc && img.getAttribute('src') !== origSrc) img.setAttribute('src', origSrc);
-      delete img.dataset.braLogo;
+      delete img.dataset.braLogoArt;
+      syncVeil(img, '');
+      return;
     }
+    delete img.dataset.braLogo;
+
+    if (!LOGO_TINT.has(id)) {
+      if (origSrc) apply(origSrc);
+      if (source && origSet && source.getAttribute('srcset') !== origSet) source.setAttribute('srcset', origSet);
+      delete img.dataset.braLogoArt;
+      syncVeil(img, '');
+      return;
+    }
+
+    /* The theme's two colours come from its own stylesheet; the artwork is
+     * repainted in them once and cached, so switching back to a skin costs
+     * nothing. */
+    const root = getComputedStyle(document.documentElement);
+    const ink = root.getPropertyValue('--bra-logo-ink').trim();
+    const hot = root.getPropertyValue('--bra-logo-ink-hot').trim();
+    if (!ink || !hot) {
+      if (origSrc) apply(origSrc);
+      return;
+    }
+    const want = `${id}|${ink}|${hot}`;
+    if (img.dataset.braLogoArt === want) return;
+
+    const inkRgb = rgbOf(ink);
+    const hotRgb = rgbOf(hot);
+    if (!inkRgb || !hotRgb) { if (origSrc) apply(origSrc); return; }
+
+    paintArt(origSrc, inkRgb, hotRgb).then((art) => {
+      if (!art || theme !== id) return;
+      const now = getComputedStyle(document.documentElement);
+      if (now.getPropertyValue('--bra-logo-ink').trim() !== ink) return; // theme moved on
+      apply(art.rest);
+      img.dataset.braLogoArt = want;
+      syncVeil(img, art.hot);
+    });
   }
 
   /* ------------------------------------------------------------------- paint */
@@ -254,9 +487,13 @@
     const root = document.documentElement;
     if (!root || theme === 'default') return;
 
-    syncLogo(theme);
+    // re-assert the switch too: an SPA that rewrites <html> on navigation must
+    // not silently drop it back to whatever the CSS defaults to
+    if (root.getAttribute(ANIM_ATTR) !== anim) root.setAttribute(ANIM_ATTR, anim);
 
     if (theme === 'xmas') {
+      dropLogoTint();
+      syncLogo(theme);
       if (!root.classList.contains('xmas')) root.classList.add('xmas');
       if (root.getAttribute('data-xmas-style') !== 'frost') root.setAttribute('data-xmas-style', 'frost');
       if (root.hasAttribute('data-bra-theme')) root.removeAttribute('data-bra-theme');
@@ -268,9 +505,15 @@
     if (root.classList.contains('xmas')) stripXmasClasses();
     if (root.hasAttribute('data-xmas-style')) root.removeAttribute('data-xmas-style');
     if (root.getAttribute('data-bra-theme') !== theme) root.setAttribute('data-bra-theme', theme);
+    if (LOGO_TINT.has(theme)) {
+      ensureLogoCss();
+    } else {
+      dropLogoTint();
+    }
     ensureFxBase();
     ensureLink(theme);
     ensureFx(FX[theme]);
+    syncLogo(theme);
   }
 
   /* ------------------------------------------------------------------- apply */
@@ -304,11 +547,28 @@
 
   /* -------------------------------------------------------------------- boot */
 
+  /* The provider player lives in a cross-origin iframe, so it tells us when it
+   * is paused. That lets the page-side FX layers dim with a still frame without
+   * trying to style across the iframe boundary. */
+  function watchPlayerPause() {
+    window.addEventListener('message', (event) => {
+      if (!/^https:\/\/([^/]+\.)?flixcloud\.cc$/i.test(event.origin)) return;
+      const data = event.data;
+      if (!data || data.source !== 'better-reanime-player') return;
+      const root = document.documentElement;
+      if (!root) return;
+      if (data.paused) root.setAttribute('data-bra-player-paused', 'on');
+      else root.removeAttribute('data-bra-player-paused');
+    });
+  }
+
   function start() {
     // A document_start injection can land before <html> exists (CDP
     // addScriptToEvaluateOnNewDocument does exactly that); everything below
     // needs the root element.
     if (!document.documentElement) { setTimeout(start, 0); return; }
+
+    watchPlayerPause();
 
     try {
       const observer = new MutationObserver(() => { if (theme !== 'default') paint(); });
@@ -317,6 +577,10 @@
 
     // Synchronous first pass from the cache so the page does not flash the
     // wrong skin while chrome.storage answers.
+    let cachedAnim = 'on';
+    try { cachedAnim = BRA.normalizeAnim(localStorage.getItem(ANIM_CACHE_KEY)); } catch {}
+    applyAnim(cachedAnim);
+
     let cached = 'default';
     try { cached = BRA.normalize(localStorage.getItem(CACHE_KEY)); } catch {}
     apply(cached);
@@ -325,9 +589,20 @@
     BRA.get().then((stored) => { if (stored !== theme) apply(stored); });
     BRA.watch((next) => apply(next));
 
+    BRA.getAnim().then((stored) => { if (stored !== anim) applyAnim(stored); });
+    BRA.watchAnim((next) => applyAnim(next));
+
     // The header (and its logo) is re-created on client-side navigation; cheap
     // enough to re-assert once a second instead of observing the whole tree.
     setInterval(() => { if (theme !== 'default') paint(); }, 1500);
+
+    // A document_start run has no <body> yet, so the logo filters (which must
+    // live in the document) are skipped by that first paint. Land them as soon
+    // as the parser is done rather than up to 1.5s later, or the wordmark has
+    // no filter to render with and flickers out.
+    document.addEventListener('DOMContentLoaded', () => {
+      if (theme !== 'default') paint();
+    }, { once: true });
   }
 
   start();

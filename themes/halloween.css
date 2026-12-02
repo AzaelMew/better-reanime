@@ -196,9 +196,31 @@ html[data-bra-theme="halloween"]:root svg.lucide-loader-circle > * {
 @keyframes brahw-fall-420 { to { transform: translate3d(0, 420px, 0); } }
 @keyframes brahw-fall-560 { to { transform: translate3d(0, 560px, 0); } }
 
-@media (prefers-reduced-motion: reduce) {
-  .brahw { display: none; }
-  html[data-bra-theme="halloween"]:root * { animation-duration: .001s !important; }
+/* Animations off (the popup's switch, not the OS): hide the three particle
+   banks and stop every loop this skin owns, so nothing moves at all. */
+html[data-bra-anim="off"] .brahw { display: none; }
+html[data-bra-anim="off"][data-bra-theme="halloween"]:root * { animation-duration: .001s !important; }
+
+/* ---------------------------------------------------------------- logo */
+
+/* This theme ships its own logo art rather than tinting the site's lime one,
+   so hover is light instead of colour: the jack-o-lantern's ember warming up
+   behind the wordmark. The lift is the site's own (group-hover on the <img>),
+   so nothing here touches the link's box. */
+html[data-bra-theme="halloween"]:root header a[href$="/home"] picture,
+html[data-bra-theme="halloween"]:root header a[href$="/home"] > img {
+  filter: drop-shadow(0 0 6px oklch(.76 .17 58 / .2));
+  transition: filter .26s ease;
+}
+
+html[data-bra-anim="off"][data-bra-theme="halloween"]:root header a[href$="/home"] picture,
+html[data-bra-anim="off"][data-bra-theme="halloween"]:root header a[href$="/home"] > img {
+  transition: none;
+}
+
+html[data-bra-theme="halloween"]:root header a[href$="/home"]:hover picture,
+html[data-bra-theme="halloween"]:root header a[href$="/home"]:hover > img {
+  filter: drop-shadow(0 0 11px oklch(.84 .16 72 / .6));
 }
 
 /* ------------------------------------------------------------------ scrollbar */
