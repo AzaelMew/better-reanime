@@ -25,25 +25,10 @@
   const TOTALS_TTL = 6 * 60 * 60 * 1000; // 6h
   const RECENT_MAX = 40;
 
-  const DEFAULTS = {
-    tv: true,
-    movie: true,
-    ova: false,
-    ona: false,
-    special: false,
-    excludeAdult: true,
-    avoidRecent: true,
-    minScore: 0,
-    openMode: 'card'
-  };
-
-  const FORMATS = [
-    ['tv', 'TV'],
-    ['movie', 'MOVIE'],
-    ['ova', 'OVA'],
-    ['ona', 'ONA'],
-    ['special', 'SPECIAL']
-  ];
+  /* Picker settings live in lib/theme.js, which the manifest loads first in
+   * this content script — the popup's Random tab reads the same tables. */
+  const DEFAULTS = window.__bra.DEFAULTS;
+  const FORMATS = window.__bra.FORMATS;
 
   const FORMAT_LABEL = {
     TV: 'TV series',
@@ -55,21 +40,14 @@
 
   /* ---------------------------------------------------------------- storage */
 
-  const hasChromeStorage = !!(window.chrome && chrome.storage && chrome.storage.local);
-
   const store = {
     get(key) {
       return new Promise((resolve) => {
-        if (hasChromeStorage) {
-          chrome.storage.local.get([key], (o) => resolve(o ? o[key] : undefined));
-          return;
-        }
-        try { resolve(JSON.parse(localStorage.getItem('ra_' + key))); } catch { resolve(undefined); }
+        chrome.storage.local.get([key], (o) => resolve(o ? o[key] : undefined));
       });
     },
     set(key, value) {
-      if (hasChromeStorage) { try { chrome.storage.local.set({ [key]: value }); } catch {} return; }
-      try { localStorage.setItem('ra_' + key, JSON.stringify(value)); } catch {}
+      chrome.storage.local.set({ [key]: value });
     }
   };
 
